@@ -122,8 +122,9 @@ Below that, **where it sits**:
 
 Root-level pages get neither.
 
-Footer: **Improve this page** opens the note in your repo's GitHub editor (if the
-workflow sets `HUGO_PARAMS_EDITURL`).
+Footer: your content licence, if set ([`params.license`](configuration.md)); **Improve
+this page** opens the note in your repo's GitHub editor (if the workflow sets
+`HUGO_PARAMS_EDITURL`).
 
 ## Tags
 

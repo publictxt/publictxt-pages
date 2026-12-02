@@ -2,7 +2,9 @@
   Site footer; wording from [params.footer], "" hides a line. `text` is inline
   markdown (links get no target/rel). `edit` labels the source-repo link,
   shown only with params.editURL and the page's `source_path` — so not on
-  generated indexes or site-content pages.
+  generated indexes or site-content pages. `license` labels the content
+  licence, shown only with [params.license] (head.html links it too):
+  `name` is the link text (default: the url); no url = plain text.
 
   The edit href: html/template encodes spaces itself; # and ? are escaped here
   (% first, to not double-escape).
@@ -12,9 +14,18 @@
 {{ if isset $f "text" }}{{ $text = $f.text }}{{ end }}
 {{ $edit := "Edit this page" }}
 {{ if isset $f "edit" }}{{ $edit = $f.edit }}{{ end }}
+{{ $licenseLabel := "Content:" }}
+{{ if isset $f "license" }}{{ $licenseLabel = $f.license }}{{ end }}
+{{ $lic := site.Params.license | default dict }}
 <footer class="site-footer">
   <p>
     {{ with $text }}{{ . | markdownify }}{{ end }}
+
+    {{ with $lic.name | default $lic.url }}
+    {{ if $text }}<span aria-hidden="true">&nbsp;&nbsp;•&nbsp;&nbsp;</span>{{ end }}
+    {{- with $licenseLabel }}{{ . }} {{ end -}}
+    {{ with $lic.url }}<a href="{{ . }}" rel="license noopener external">{{ $lic.name | default . }}</a>{{ else }}{{ . }}{{ end }}
+    {{ end }}
 
     {{ with $edit }}{{ with site.Params.editURL }}{{ with $.Params.source_path }}
     {{ $path := . | replaceRE "%" "%25" | replaceRE "#" "%23" | replaceRE `\?` "%3F" }}

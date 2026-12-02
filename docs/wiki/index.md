@@ -63,12 +63,12 @@ layouts/search.html               search UI shell, filters in its aside; search.
 layouts/404.html
 
 layouts/_partials/
-  head.html             title, description, favicon, Mastodon rel="me", stylesheet, nav.js
+  head.html             title, description, favicon, Mastodon rel="me", rel="license", stylesheet, nav.js
   sidebar.html          left nav: sections / categories / tag cloud
   page-meta.html        "This page": a page's meta, in its right column
   page-timeline.html    below it: a timeline with titles — timelineCollections', or the section's; timelineTags
   breadcrumbs.html      .Ancestors trail
-  footer.html           [params.footer] wording; edit-in-repo link
+  footer.html           [params.footer] wording; [params.license] link; edit-in-repo link
   crumb-label.html      a page's short label; every folder label: its name, as cased
   sections.html         top-level sections in sectionOrder   (partialCached)
   recent.html           the one "recently updated first"

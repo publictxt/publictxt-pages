@@ -154,6 +154,13 @@ class SiteIndexTest(unittest.TestCase):
         self.assertIn('id="filter-source-rating-group" data-facet="source-rating"', block[0])
         self.assertIn('id="filter-copy-group" data-facet="copy"', block[0])
 
+    def test_license(self):
+        """[params.license] (the example's site.toml): a footer link and a head <link>, on every page."""
+        url = "https://creativecommons.org/licenses/by-sa/4.0/"
+        for page in (self.html(), self.html("notes", "sample"), self.html("tags")):
+            self.assertIn(f'<link rel="license" href="{url}">', page)
+            self.assertIn(f'Content: <a href="{url}" rel="license noopener external">CC BY-SA 4.0</a>', page)
+
     def test_pagefind_keys_on_every_page(self):
         """build.py's key check on Hugo's output: a filter on some pages only fails the build there."""
         from build import body_pages, key_problems
