@@ -122,7 +122,8 @@ Below that, **where it sits**:
 
 Root-level pages get neither.
 
-Footer: your content licence, if set ([`params.license`](configuration.md)); **Improve
+Footer: your content licence, if set ([`params.license`](configuration.md)) — on a
+mirror, its source's; **Improve
 this page** opens the note in your repo's GitHub editor (if the workflow sets
 `HUGO_PARAMS_EDITURL`).
 

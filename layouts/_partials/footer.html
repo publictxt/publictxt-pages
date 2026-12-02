@@ -2,9 +2,10 @@
   Site footer; wording from [params.footer], "" hides a line. `text` is inline
   markdown (links get no target/rel). `edit` labels the source-repo link,
   shown only with params.editURL and the page's `source_path` — so not on
-  generated indexes or site-content pages. `license` labels the content
-  licence, shown only with [params.license] (head.html links it too):
-  `name` is the link text (default: the url); no url = plain text.
+  generated indexes or site-content pages. `license` labels the page's
+  content licence (license.html: the site's, or a mirror's source's), shown
+  only when there is one: `name` is the link text (default: the url); no
+  url = plain text. head.html links the same one.
 
   The edit href: html/template encodes spaces itself; # and ? are escaped here
   (% first, to not double-escape).
@@ -16,7 +17,7 @@
 {{ if isset $f "edit" }}{{ $edit = $f.edit }}{{ end }}
 {{ $licenseLabel := "Content:" }}
 {{ if isset $f "license" }}{{ $licenseLabel = $f.license }}{{ end }}
-{{ $lic := site.Params.license | default dict }}
+{{ $lic := partial "license.html" . }}
 <footer class="site-footer">
   <p>
     {{ with $text }}{{ . | markdownify }}{{ end }}

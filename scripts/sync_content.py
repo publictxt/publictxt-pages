@@ -21,7 +21,8 @@ fixing what Hugo can't handle natively. Never modifies the source; wipes dest.
   * `source_path:` records the source path, for the edit link.
   * A fork (`fork_*` keys) or a mirror (`mirror_*`) gets its source —
     `source_name:`, `source_rating:`, `source_follow:` (the follow's page),
-    `source_original:` (a link back), and for a mirror `source_kind: mirror` —
+    `source_original:` (a link back), and for a mirror `source_kind: mirror`
+    and its licence, `license_name:` / `license_url:` (licenses.py), if stated —
     joined to the repo's `follows/` (sources.py). Computed here, so the same
     keys in the source are dropped. Warns on one whose `fork_remote` or
     `mirror_remote` names no follow.
@@ -62,6 +63,7 @@ from urllib.parse import unquote
 
 from dates import DateResolver, sort_key
 from hashtags import linkify, merge_tags, page_tags, term_titles
+from licenses import resolve as resolve_license
 from sources import (FOLLOWS_DIR, KEYS as SOURCE_KEYS, MIRROR, Follow, Source, mirror_folders,
                      page_original, read_follows, source_of)
 
@@ -86,7 +88,7 @@ UPDATED_LINE_RE = re.compile(r"^updated: .*$", re.MULTILINE)
 LEGACY_KEYS = {"date": "created", "lastmod": "updated"}
 # Written by sync from a fork's source (sources.py); never read from the source repo.
 COMPUTED_KEYS = ("source_name", "source_rating", "source_follow", "source_original", "source_kind",
-                 "follow_name", "follow_url", "in_community")
+                 "license_name", "license_url", "follow_name", "follow_url", "in_community")
 IN_COMMUNITY = "in_community: true"   # page-collections.html: the `community` collection
 
 
@@ -256,7 +258,8 @@ def drop_keys(fm: str | None, keys: tuple[str, ...]) -> str | None:
 def source_lines(source: Source | None, published: set[str]) -> list[str]:
     """A fork's or a mirror's COMPUTED_KEYS; none for this repo's own page.
     `source_kind:` only on a mirror: a page with a source is a fork unless it
-    says otherwise. `published`: the follow pages on the site — a link to any
+    says otherwise. `license_*:` only on a mirror too: a fork is this author's
+    page, under the site's licence (TBD: a fork's source's terms). `published`: the follow pages on the site — a link to any
     other would dangle."""
     if not source:
         return []
@@ -269,6 +272,11 @@ def source_lines(source: Source | None, published: set[str]) -> list[str]:
         lines.append(f"source_original: {yaml_str(source.original)}")
     if source.kind == MIRROR:
         lines.append(f"source_kind: {MIRROR}")
+        name, url = resolve_license(source.license)
+        if name:
+            lines.append(f"license_name: {yaml_str(name)}")
+        if url:
+            lines.append(f"license_url: {yaml_str(url)}")
     return lines
 
 

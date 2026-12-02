@@ -161,6 +161,15 @@ class SiteIndexTest(unittest.TestCase):
             self.assertIn(f'<link rel="license" href="{url}">', page)
             self.assertIn(f'Content: <a href="{url}" rel="license noopener external">CC BY-SA 4.0</a>', page)
 
+    def test_mirror_license(self):
+        """A mirror shows its source's licence (its follow's CC BY 4.0), not the site's."""
+        page = self.html("community", "ann-notes", "wiki", "plain-text-tools")
+        url = "https://creativecommons.org/licenses/by/4.0/"
+        self.assertIn(f'<link rel="license" href="{url}">', page)
+        self.assertIn(f'Content: <a href="{url}" rel="license noopener external">CC BY 4.0</a>', page)
+        self.assertNotIn("by-sa", page)
+        self.assertIn("/by-sa/", self.html("wiki", "federated-wikis"), "a fork: the site's")
+
     def test_pagefind_keys_on_every_page(self):
         """build.py's key check on Hugo's output: a filter on some pages only fails the build there."""
         from build import body_pages, key_problems

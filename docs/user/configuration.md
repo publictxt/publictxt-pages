@@ -63,7 +63,8 @@ title = "My notes"
 `[params.license]` is your content's licence, not the site generator's. It adds a footer
 link and a `<link rel="license">` in every page's head, which search engines and Creative
 Commons tools read. `name` is the link text; without `url` it is plain text. Leave the
-table out and no licence is shown. Pick yours at
+table out and no licence is shown. A mirrored page shows its source's licence instead
+([Follows and forks](writing.md#follows-and-forks)). Pick yours at
 [creativecommons.org/choose](https://creativecommons.org/choose/), and keep a `LICENSE`
 file in the repo that says the same.
 

@@ -17,8 +17,9 @@ scripts/sync_content.py     source repo -> build/content: titles, dates,
                             hashtags, source_path, folder notes (`is-folder-index`) -> _index.md, skips (incl. `publish: off`, `params.excludeFolders`, `params.skipFiles`);
                             reads `params.titleFromHeading`; a fork's or a mirror's source_* keys, a follow's `follow_name` and `url` -> `follow_url`;
                             `in_community` (`params.communityFolder`); links to pages not mirrored -> the original
-scripts/sources.py          follows, forks, mirrors and the join: a fork's or a mirror's source, source rating, link to the original;
+scripts/sources.py          follows, forks, mirrors and the join: a fork's or a mirror's source, source rating, licence, link to the original;
                             follows' mirror folders
+scripts/licenses.py         a `license:` value (CC SPDX id, URL, text) -> name + URL, for a mirror's licence
 scripts/dates.py            created/updated ladders, one git log pass, sort_key
 scripts/hashtags.py         HASHTAG_RE; linkify (body), merge_tags (front matter `tags`); nested tags + parents, flat keys
 scripts/build.py            full pipeline, any OS, + search index check; docstring has usage
@@ -37,6 +38,7 @@ tests/test_title.py         derive_title: the H1 on the first line only; titleFr
 tests/test_folder_index.py  `is-folder-index: true`: a note as its folder's _index.md; links to it rewritten
 tests/test_exclude.py       params.excludeFolders (whole subtrees) and params.skipFiles, left out of sync
 tests/test_sources.py       sources.py: canonical URLs, follows, the join; what sync writes from it
+tests/test_licenses.py      licenses.resolve: CC ids and URLs, free text
 tests/test_hashtags.py       merge_tags: a `#` already in front matter `tags` is dropped; nested tags
 tests/test_site.py          that content through Hugo: index.json vs tests/golden/, Pagefind keys on every page (needs hugo)
 tests/test_build.py         build.py's search index check, on made-up public/ trees
@@ -68,7 +70,8 @@ layouts/_partials/
   page-meta.html        "This page": a page's meta, in its right column
   page-timeline.html    below it: a timeline with titles — timelineCollections', or the section's; timelineTags
   breadcrumbs.html      .Ancestors trail
-  footer.html           [params.footer] wording; [params.license] link; edit-in-repo link
+  footer.html           [params.footer] wording; the page's licence link; edit-in-repo link
+  license.html          a page's licence: the site's, or a mirror's source's (returns name, url)
   crumb-label.html      a page's short label; every folder label: its name, as cased
   sections.html         top-level sections in sectionOrder   (partialCached)
   recent.html           the one "recently updated first"
