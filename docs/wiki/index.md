@@ -22,7 +22,8 @@ scripts/sources.py          follows, forks, mirrors and the join: a fork's or a 
 scripts/licenses.py         a `license:` value (CC SPDX id, URL, text) -> name + URL, for a mirror's licence
 scripts/dates.py            created/updated ladders, one git log pass, sort_key
 scripts/hashtags.py         HASHTAG_RE; linkify (body), merge_tags (front matter `tags`); nested tags + parents, flat keys
-scripts/build.py            full pipeline, any OS, + search index check; docstring has usage
+scripts/build.py            full pipeline, any OS, + search index check; editURL from the source's
+                            git remote when unset; docstring has usage
 scripts/build.sh            shim -> build.py, for deploy workflows copied before it
 scripts/cloud-setup.sh      installs latest standard Hugo + pinned Pagefind on Linux (cloud env setup script)
 scripts/map_lint.py         this map vs the tree; docstring: how it reads the map
@@ -41,7 +42,7 @@ tests/test_sources.py       sources.py: canonical URLs, follows, the join; what 
 tests/test_licenses.py      licenses.resolve: CC ids and URLs, free text
 tests/test_hashtags.py       merge_tags: a `#` already in front matter `tags` is dropped; nested tags
 tests/test_site.py          that content through Hugo: index.json vs tests/golden/, Pagefind keys on every page (needs hugo)
-tests/test_build.py         build.py's search index check, on made-up public/ trees
+tests/test_build.py         build.py's search index check, on made-up public/ trees; edit_url_for
 tests/test_map_lint.py      map_lint.py's reading of the map: folder headings, namesakes
 tests/js/facets.test.mjs    facets.js + sorts.js: URL spelling, chip presses, lists = search
 tests/js/cards.test.mjs     cards.js: remembered density, storage that throws

@@ -7,6 +7,11 @@ index. One script for every OS, so the steps can't drift between shells.
   python scripts/build.py --source ../my-repo    your own repo (a bare path works too)
   python scripts/build.py --serve                sync, then hugo server
   HUGO_BASEURL=https://host/ python scripts/build.py     (or --base-url)
+  HUGO_PARAMS_EDITURL=https://host/o/r/edit/main/ ...     (or --edit-url)
+
+The footer's edit link needs params.editURL. The deploy workflow sets it; here,
+unset, it is worked out from the source's git remote (`origin`) and branch on
+GitHub, GitLab or Codeberg, so a local build shows the link as deployed does.
 
 A relative --source is from this repo's root, wherever you run it from. The
 source's settings/site.toml (sync copies it to build/) overlays hugo.toml.
@@ -23,12 +28,40 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from sources import canonical_repo_url  # noqa: E402
+
+# host -> a file's edit page, before its repo-relative path.
+EDIT_PAGES = {"github.com": "{repo}/edit/{branch}/", "gitlab.com": "{repo}/-/edit/{branch}/",
+              "codeberg.org": "{repo}/_edit/{branch}/"}
 # search.js is written against this Pagefind's JS API; bump both together.
 PAGEFIND_VERSION = "1.5.2"
 
 
 class StepFailed(Exception):
     pass
+
+
+def edit_url_for(remote: str, branch: str, prefix: str = "") -> str:
+    """The edit URL the deploy workflow would set, for a repo `remote` on
+    `branch`; `prefix`: the source's folder within it (git's show-prefix).
+    "" for an unknown host, a bad remote, or no branch (detached HEAD)."""
+    repo = canonical_repo_url(remote)
+    page = EDIT_PAGES.get(repo.removeprefix("https://").split("/", 1)[0]) if repo else None
+    if not (page and branch):
+        return ""
+    return page.format(repo=repo, branch=branch) + prefix.strip("/") + ("/" if prefix.strip("/") else "")
+
+
+def derived_edit_url(source: Path) -> str:
+    """edit_url_for the source's git checkout; "" if it isn't one."""
+    def git(*args: str) -> str:
+        out = subprocess.run(["git", "-C", str(source), *args], capture_output=True, text=True)
+        return out.stdout.strip() if out.returncode == 0 else ""
+    if not shutil.which("git"):
+        return ""
+    return edit_url_for(git("remote", "get-url", "origin"), git("branch", "--show-current"),
+                        git("rev-parse", "--show-prefix"))
 
 
 def run(*cmd: str) -> None:
@@ -118,6 +151,9 @@ def main() -> int:
     ap.add_argument("--serve", action="store_true", help="sync, then run hugo server")
     ap.add_argument("--base-url", default=os.environ.get("HUGO_BASEURL"),
                     help="override baseURL (default: $HUGO_BASEURL)")
+    ap.add_argument("--edit-url", default=os.environ.get("HUGO_PARAMS_EDITURL"),
+                    help="the edit link's base (default: $HUGO_PARAMS_EDITURL, else from the "
+                         "source's git remote and branch; \"\" hides the link)")
     args = ap.parse_args()
     if args.path and args.source:
         ap.error("give the source once: --source or a bare path")
@@ -125,6 +161,11 @@ def main() -> int:
     source = ROOT / (args.source or args.path or "example/txt")
     if not source.is_dir():
         ap.error(f"source directory not found: '{source}'")
+
+    edit = args.edit_url if args.edit_url is not None else derived_edit_url(source)
+    if edit and args.edit_url is None:
+        print(f"edit links: {edit} (from the source's git remote)")
+    os.environ["HUGO_PARAMS_EDITURL"] = edit   # hugo reads it; "" hides the link
 
     try:
         run(sys.executable, "scripts/sync_content.py", str(source), "build/content")
