@@ -49,6 +49,7 @@ Items marked **(TBD)** are not built.
   - Full-text search via Pagefind.
   - Same facets and sorts as browse lists, usable without a query. Tags past the first 20 fold behind "more", as in lists. Date ranges (TBD).
 - Breadcrumbs on all pages but home, from folder names.
+- Content licence: `[params.license]` (the site's own, e.g. CC BY-SA) — a footer link and `<link rel="license">` on every page. A mirror shows its source's instead: its own `license:`, else its follow's, else none — never the site's. A fork keeps the site's; per-page licences on own pages (a quoted note) (TBD).
 - Bookmarks
   - A page with a `bookmark:`/`bookmarks:` URL is a bookmark wherever it lives; pages under `bookmarks/` are too.
 - "Posted on" links

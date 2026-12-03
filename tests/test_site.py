@@ -23,6 +23,7 @@ from .test_golden import GOLDEN, ROOT, build
 HUGO = shutil.which("hugo")
 WORK = ROOT / "build" / "test"
 INDEX = GOLDEN / "index.json"
+EDIT_URL = "https://github.com/example/txt/edit/main"
 # Lists replace whole in a config overlay: this swaps build/content for WORK.
 MOUNTS = """[module]
   [[module.mounts]]
@@ -51,7 +52,8 @@ class SiteIndexTest(unittest.TestCase):
         hugo = subprocess.run(
             [HUGO, "--environment", "development", "--config", ",".join(configs),
              "--destination", "build/test/public"],
-            cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "HUGO_PARAMS_EDITURL": EDIT_URL})   # as the deploy workflow sets it
         if hugo.returncode:
             raise RuntimeError("hugo failed:\n" + hugo.stdout + hugo.stderr)
         cls.public = WORK / "public"
@@ -153,6 +155,32 @@ class SiteIndexTest(unittest.TestCase):
         self.assertEqual(search.count('id="filter-source-group"'), 1)
         self.assertIn('id="filter-source-rating-group" data-facet="source-rating"', block[0])
         self.assertIn('id="filter-copy-group" data-facet="copy"', block[0])
+
+    def test_license(self):
+        """[params.license] (the example's site.toml): a footer link and a head <link>, on every page."""
+        url = "https://creativecommons.org/licenses/by-sa/4.0/"
+        for page in (self.html(), self.html("notes", "sample"), self.html("tags")):
+            self.assertIn(f'<link rel="license" href="{url}">', page)
+            self.assertIn(f'Content: <a href="{url}" rel="license noopener external">CC BY-SA 4.0</a>', page)
+
+    def test_footer_edit_link(self):
+        """The footer keeps its edit link after the licence; none on a generated index (no source_path)."""
+        page = self.html("notes", "sample")
+        edit = f'<a href="{EDIT_URL}/notes/sample.md" rel="noopener external">Improve this page</a>'
+        self.assertIn(edit, page)
+        self.assertLess(page.index("CC BY-SA 4.0</a>"), page.index(edit))
+        self.assertIn(f'{EDIT_URL}/community/ann-notes/wiki/Plain%20text%20tools.md"',
+                      self.html("community", "ann-notes", "wiki", "plain-text-tools"))
+        self.assertNotIn("Improve this page", self.html("tags"))
+
+    def test_mirror_license(self):
+        """A mirror shows its source's licence (its follow's CC BY 4.0), not the site's."""
+        page = self.html("community", "ann-notes", "wiki", "plain-text-tools")
+        url = "https://creativecommons.org/licenses/by/4.0/"
+        self.assertIn(f'<link rel="license" href="{url}">', page)
+        self.assertIn(f'Content: <a href="{url}" rel="license noopener external">CC BY 4.0</a>', page)
+        self.assertNotIn("by-sa", page)
+        self.assertIn("/by-sa/", self.html("wiki", "federated-wikis"), "a fork: the site's")
 
     def test_pagefind_keys_on_every_page(self):
         """build.py's key check on Hugo's output: a filter on some pages only fails the build there."""

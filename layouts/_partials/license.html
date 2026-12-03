@@ -1,0 +1,14 @@
+{{/*
+  A page's content licence, returned as dict name, url (either may be ""):
+  head.html's <link rel="license"> and footer.html's link both ask here, so
+  they agree. A mirror (source_kind: mirror) is its source's — sync's
+  license_name / license_url, from its `license:` or its follow's — and with
+  none stated, none: never the site's own. Every other page: [params.license].
+*/}}
+{{ $l := dict "name" "" "url" "" }}
+{{ if eq .Params.source_kind "mirror" }}
+  {{ $l = dict "name" (.Params.license_name | default "") "url" (.Params.license_url | default "") }}
+{{ else }}{{ with site.Params.license }}
+  {{ $l = dict "name" (.name | default "") "url" (.url | default "") }}
+{{ end }}{{ end }}
+{{ return $l }}

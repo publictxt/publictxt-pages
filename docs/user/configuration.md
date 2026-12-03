@@ -51,9 +51,22 @@ title = "My notes"
   [params.footer]
     text = "© Me. Built with [publictxt-pages](https://github.com/publictxt/publictxt-pages)"
     edit = "Suggest an edit"    # label for the edit link; "" hides it
+    license = "Content:"        # label before the licence link; "" drops the label
+
+  [params.license]
+    name = "CC BY-SA 4.0"
+    url = "https://creativecommons.org/licenses/by-sa/4.0/"
 ```
 
 `footer.text` is inline Markdown. `""` hides a footer line.
+
+`[params.license]` is your content's licence, not the site generator's. It adds a footer
+link and a `<link rel="license">` in every page's head, which search engines and Creative
+Commons tools read. `name` is the link text; without `url` it is plain text. Leave the
+table out and no licence is shown. A mirrored page shows its source's licence instead
+([Follows and forks](writing.md#follows-and-forks)). Pick yours at
+[creativecommons.org/choose](https://creativecommons.org/choose/), and keep a `LICENSE`
+file in the repo that says the same.
 
 ## Sidebar and home
 
@@ -267,7 +280,11 @@ title = "Jo's notes"
   pagerSize = 30
 
   [params.footer]
-    text = "Jo · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
+    text = "Jo"
+
+  [params.license]
+    name = "CC BY 4.0"
+    url = "https://creativecommons.org/licenses/by/4.0/"
 
   [params.categories]
     enabled = true

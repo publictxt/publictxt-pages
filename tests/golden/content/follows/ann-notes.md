@@ -2,6 +2,7 @@
 rating: 4
 description: Ann's wiki on federation and plain-text tools.
 folder: ann-notes
+license: CC-BY-4.0
 title: "Ann's notes"
 created: 2025-01-01T12:00:00+00:00
 created_source: git
@@ -24,3 +25,6 @@ Its `folder` is its mirror folder's name under the community folder, where the
 mirroring tool puts its pages (without it, the follow's name); a `branch` would be
 the branch followed. The site reads both to link a page that wasn't mirrored to the
 original.
+
+Its `license` is that repo's content licence: a mirror from it shows CC BY 4.0, not this
+site's CC BY-SA, unless the page states its own. With neither, a mirror shows no licence.

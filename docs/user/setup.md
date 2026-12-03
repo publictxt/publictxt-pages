@@ -112,7 +112,8 @@ env:
 
 - `HUGO_BASEURL` — `https://<you>.github.io/<repo>/`, or your custom domain.
 - `HUGO_PARAMS_EDITURL` — leave as is: it adds an "Improve this page" link to your
-  repo. Set to `""` to hide it.
+  repo. Set to `""` to hide it. A local `build.py` fills it in from your repo's `origin`
+  remote and branch (or `--edit-url`).
 - Leave `fetch-depth: 0` alone: page dates come from Git history.
 - `ref: main` builds with the latest publictxt-pages. Pin a tag or commit if you want
   builds that don't change under you.

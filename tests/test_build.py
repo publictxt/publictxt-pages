@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from build import check_search_index  # noqa: E402
+from build import check_search_index, edit_url_for  # noqa: E402
 
 KEYS = ('<span hidden data-pagefind-sort="created[data-created], title[data-title]" '
         'data-pagefind-filter="year[data-year], rating[data-rating]"></span>')
@@ -60,6 +60,26 @@ class SearchIndexCheck(unittest.TestCase):
         self.indexed(2)
         [problem] = check_search_index(self.public)
         self.assertTrue(problem.startswith("b/index.html: lacks rating"), problem)
+
+
+
+class EditURLTest(unittest.TestCase):
+    """edit_url_for: what the deploy workflow's HUGO_PARAMS_EDITURL would be."""
+
+    def test_forges(self):
+        self.assertEqual(edit_url_for("git@github.com:publictxt/publictext.git", "main"),
+                         "https://github.com/publictxt/publictext/edit/main/")
+        self.assertEqual(edit_url_for("https://gitlab.com/a/b", "dev"), "https://gitlab.com/a/b/-/edit/dev/")
+        self.assertEqual(edit_url_for("https://codeberg.org/a/b.git", "main"), "https://codeberg.org/a/b/_edit/main/")
+
+    def test_source_in_a_subfolder(self):
+        self.assertEqual(edit_url_for("https://github.com/a/b", "main", "example/txt/"),
+                         "https://github.com/a/b/edit/main/example/txt/")
+
+    def test_unknown(self):
+        self.assertEqual(edit_url_for("https://git.example.org/a/b", "main"), "", "host's edit URLs not known")
+        self.assertEqual(edit_url_for("", "main"), "", "no remote")
+        self.assertEqual(edit_url_for("https://github.com/a/b", ""), "", "detached HEAD")
 
 
 if __name__ == "__main__":

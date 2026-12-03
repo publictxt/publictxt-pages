@@ -20,6 +20,9 @@ A fork (§5.2) is this author's version of a followed repo's page; a mirror
     the one whose `url` is `fork_repo`.
   * Source: the follow's name; with no follow, `fork_remote`, else
     `fork_repo`. Source rating: the follow's `rating` (1–5), else unrated.
+  * Source licence: the document's own `license:` (a mirror keeps its
+    author's front matter), else the follow's, else "" — not stated, and
+    never this site's own (licenses.py reads the value).
   * A document that is neither is this repo's: `source_of()` is None.
 
 `original_url()` is the link back: the forked file on a forge whose URLs we
@@ -38,7 +41,7 @@ from dataclasses import dataclass
 from urllib.parse import quote
 
 FOLLOWS_DIR = "follows"
-FOLLOW_KEYS = ("url", "local", "rating", "folder", "branch")
+FOLLOW_KEYS = ("url", "local", "rating", "folder", "branch", "license")
 FORK_KEYS = ("fork_remote", "fork_repo", "fork_path", "fork_branch", "fork_commit", "fork_blob")
 MIRROR_KEYS = tuple(k.replace("fork_", "mirror_") for k in FORK_KEYS)
 KEYS = FOLLOW_KEYS + FORK_KEYS + MIRROR_KEYS
@@ -65,6 +68,7 @@ class Follow:
     rating: int          # 1–5; 0 unrated
     folder: str = ""     # its mirror folder's name under the community folder: `folder`, else name
     branch: str = ""     # `branch`, the one followed; "" the repo's default
+    license: str = ""    # `license`, the repo's content licence, as written; "" not stated
 
 
 @dataclass(frozen=True)
@@ -75,6 +79,7 @@ class Source:
     original: str        # URL of the forked file, or of its repo; "" if neither is known
     kind: str = FORK     # FORK, or MIRROR: the source's text as it stands there
     commit: str = ""     # `*_commit`: the source's commit the text came from, if given
+    license: str = ""    # the document's `license`, else the follow's; "" not stated
 
 
 def canonical_repo_url(url: str) -> str:
@@ -112,7 +117,7 @@ def read_follows(docs: dict[str, dict[str, str]]) -> tuple[dict[str, Follow], li
             continue
         folder = fm.get("folder", "").strip().strip("/") or name
         follows[name.casefold()] = Follow(name, path, url, rating_of(fm.get("rating", "")),
-                                          folder, fm.get("branch", "").strip())
+                                          folder, fm.get("branch", "").strip(), fm.get("license", "").strip())
         if url:
             urls[url] = path
     return follows, warnings
@@ -157,9 +162,10 @@ def source_of(fm: dict[str, str], follows: dict[str, Follow]) -> Source | None:
     original = original_url(repo or (follow.url if follow else ""), fm[f"{kind}_path"],
                             fm.get(f"{kind}_commit", ""), fm.get(f"{kind}_branch", ""))
     commit = fm.get(f"{kind}_commit", "")
+    license = fm.get("license", "").strip() or (follow.license if follow else "")
     if follow:
-        return Source(follow.name, follow.rating, follow, original, kind, commit)
-    return Source(remote or repo, 0, None, original, kind, commit)
+        return Source(follow.name, follow.rating, follow, original, kind, commit, license)
+    return Source(remote or repo, 0, None, original, kind, commit, license)
 
 
 def mirror_folders(follows: dict[str, Follow], community: str) -> dict[str, Follow]:

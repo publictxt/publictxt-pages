@@ -135,6 +135,15 @@ class SourceTest(unittest.TestCase):
         both = source_of({**mirror, "mirror_remote": "vault", **fork(fork_remote="ann")}, FOLLOWS)
         self.assertEqual((both.name, both.kind), ("Ann", "fork"))
 
+    def test_license(self):
+        """The document's own `license`, else its follow's, else none — never the site's."""
+        fs = follows({"follows/ann.md": {"url": REPO, "license": " CC-BY-4.0 "}, "follows/bob.md": {"local": "true"}})
+        mirror = {"mirror_path": "a.md", "mirror_blob": BLOB, "mirror_remote": "ann"}
+        self.assertEqual(source_of(mirror, fs).license, "CC-BY-4.0")
+        self.assertEqual(source_of({**mirror, "license": "CC0-1.0"}, fs).license, "CC0-1.0")
+        self.assertEqual(source_of({**mirror, "mirror_remote": "bob"}, fs).license, "")
+        self.assertEqual(source_of({**mirror, "mirror_remote": "gone"}, fs).license, "")
+
     def test_mirror_folders(self):
         """`<community>/<folder>`, the follow's `folder` key, else its name; "" community: the root."""
         fs = follows({"follows/Ann.md": {"url": REPO, "folder": "/Ann Notes/"}, "follows/vault.md": {"local": "true"}})
@@ -197,6 +206,22 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(err, "")
         _, err = self.synced({"community/ann/a.md": mirror})
         self.assertIn("community/ann/a.md: mirror_remote 'ann' names no follow", err)
+
+    def test_mirror_license(self):
+        """A mirror's licence, resolved: its own, else its follow's; none stated, no keys. Not on a fork."""
+        follow = f"---\nurl: {REPO}\nlicense: CC-BY-SA-4.0\n---\n"
+        mirror = f"---\nmirror_remote: ann\nmirror_path: a.md\nmirror_blob: {BLOB}\nlicense_name: x\n---\nbody\n"
+        own = mirror.replace("---\nbody", "license: MIT\n---\nbody")
+        pages, _ = self.synced({"follows/ann.md": follow, "community/ann/a.md": mirror, "community/ann/b.md": own,
+                                "a.md": self.FORK})
+        self.assertIn('license_name: "CC BY-SA 4.0"\nlicense_url: "https://creativecommons.org/licenses/by-sa/4.0/"\n',
+                      pages["community/ann/a.md"])
+        self.assertNotIn("license_name: x", pages["community/ann/a.md"], "authored, so dropped")
+        self.assertIn('license_name: "MIT"\n', pages["community/ann/b.md"])
+        self.assertNotIn("license_url", pages["community/ann/b.md"])
+        self.assertNotIn("license_", pages["a.md"], "a fork: the site's")
+        pages, _ = self.synced({"community/ann/a.md": mirror})
+        self.assertNotIn("license_", pages["community/ann/a.md"])
 
     def test_own_page_has_no_source_keys(self):
         pages, _ = self.synced({"a.md": "---\nsource_rating: 5\nsource_original:\n  - x\nweb: y\n---\nbody\n"})
