@@ -12,6 +12,8 @@ title: "20260925 Attachments beside the note   no post folders"
 created_source: front-matter
 updated: 2026-09-25
 source_path: "blog/2026/20260925 Attachments beside the note - no post folders.md"
+linked_from:
+  - "blog/_index.md"
 ---
 No H1: title from the filename. Quoted date-only `created:`, block `tags:`.
 

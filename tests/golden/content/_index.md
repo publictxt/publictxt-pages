@@ -4,6 +4,9 @@ created: 2025-01-01T12:00:00+00:00
 created_source: git
 updated: 2026-09-25
 source_path: "_index.md"
+linked_from:
+  - "online-things.md"
+  - "wiki/_index.md"
 ---
 A small PublicTxt repository about **publictxt-pages** itself: each page explains the feature it exercises, so this site is a tour of the project — and the fixture its tests build.
 

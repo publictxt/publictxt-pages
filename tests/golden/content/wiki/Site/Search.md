@@ -5,6 +5,10 @@ created_source: git
 updated: 2025-03-01T12:00:00+00:00
 source_path: "wiki/Site/Search.md"
 tags: ["site", "search"]
+linked_from:
+  - "blog/2024/2024-10-13-why-plain-text.md"
+  - "notes/embeds.md"
+  - "wiki/Site/_index.md"
 ---
 [#site](/tags/site/) [#search](/tags/search/)
 

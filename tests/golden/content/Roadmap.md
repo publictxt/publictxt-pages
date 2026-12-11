@@ -5,6 +5,9 @@ created_source: git
 updated: 2025-03-01T12:00:00+00:00
 source_path: "Roadmap.md"
 tags: ["sticky"]
+linked_from:
+  - "_index.md"
+  - "wiki/Pipeline/_index.md"
 ---
 What publictxt-pages doesn't do yet — a root-level page outside any section. [SPEC.md](https://github.com/publictxt/publictxt-pages/blob/main/docs/SPEC.md) has the full list.
 

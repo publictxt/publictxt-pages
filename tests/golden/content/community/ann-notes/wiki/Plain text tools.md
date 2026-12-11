@@ -20,6 +20,9 @@ source_kind: mirror
 license_name: "CC BY 4.0"
 license_url: "https://creativecommons.org/licenses/by/4.0/"
 in_community: true
+linked_from:
+  - "follows/ann-notes.md"
+  - "wiki/Federated wikis.md"
 ---
 A mirror: a page from a followed repo, kept here as its author wrote it, with where
 it came from in `mirror_*` keys. It lives under `community/`, in a folder named for

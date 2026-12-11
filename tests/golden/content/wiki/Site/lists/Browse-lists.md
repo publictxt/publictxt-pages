@@ -5,6 +5,8 @@ created_source: git
 updated: 2025-03-01T12:00:00+00:00
 source_path: "wiki/Site/lists/Browse-lists.md"
 tags: ["site", "lists"]
+linked_from:
+  - "wiki/Site/_index.md"
 ---
 [#site](/tags/site/) [#lists](/tags/lists/)
 

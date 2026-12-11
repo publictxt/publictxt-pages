@@ -9,6 +9,8 @@ updated: 2025-03-01T12:00:00+00:00
 source_path: "notes/forked-from-a-local-vault.md"
 source_name: "laptop-vault"
 source_follow: "follows/laptop-vault.md"
+linked_from:
+  - "follows/laptop-vault.md"
 ---
 A fork brought into this repo's own folders, through a local follow: its source is
 `laptop-vault`, unrated (the follow has no `rating`), and with no `fork_repo`
