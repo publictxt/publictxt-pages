@@ -115,8 +115,7 @@ Below that, **where it sits**:
 - **Timeline** — the page's section, by date, with titles; its year and month open, the
   page marked; year and month labels link to the list at that date. Pages in
   [`timelineCollections`](configuration.md#timeline-and-folder-tree) (default `blog`,
-  `posts`) share one timeline, with a chip per collection — and per `timelineTags` tag —
-  to narrow it.
+  `posts`) share one timeline, with a chip per collection to narrow it.
 - **Folder tree** — for tree sections (default `wiki`, `community`): folders then pages, A→Z, open
   along the page's path. Reference material is read by place, not date.
 

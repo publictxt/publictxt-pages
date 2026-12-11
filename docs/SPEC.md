@@ -19,12 +19,12 @@ Items marked **(TBD)** are not built.
     - Blog view: timeline-like, toggling collections (a page's shared timeline already does this for `timelineCollections`).
     - Bookmarks view.
     - Wiki view: a right-column panel of categories, beside the folder tree.
-    - Panels per section, not one view each: a section lists its right-column panels in order (e.g. `panels: [tree, timeline]`), cascading from its `_index.md`. `timelineCollections`/`timelineTags` and `treeSections` would fold into it.
+    - Panels per section, not one view each: a section lists its right-column panels in order (e.g. `panels: [tree, timeline]`), cascading from its `_index.md`. `timelineCollections` and `treeSections` would fold into it.
     - Non-log timelines (wiki, notes) may want `updated`, not `created`, as their date.
 - Layout: left sidebar, content, right sidebar, centred beyond a max width. Header ☰ toggles the left sidebar. One column on phones. Works without JS.
 - Left sidebar: sections, categories, tag cloud.
 - Right sidebar — context for what's shown
-  - Page meta (collections, dates, categories, tags), then a timeline of the page's neighbours with the page marked. Scope: pages of `timelineCollections` (default blog, posts) share one, with collection chips and `timelineTags` chips to narrow it; other pages get their section's; root-level pages none.
+  - Page meta (collections, dates, categories, tags), then a timeline of the page's neighbours with the page marked. Scope: pages of `timelineCollections` (default blog, posts) share one, with collection chips to narrow it; other pages get their section's; root-level pages none.
   - Pages of `treeSections` get their section's folder tree instead — folders only, so a page filed elsewhere with `collections: wiki` isn't in it.
   - On browse lists and search: the filters, then (lists) a timeline.
   - Author (TBD) — carried in front matter, rendered nowhere.
