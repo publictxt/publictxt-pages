@@ -1,17 +1,13 @@
-{{/* "Linked from": the pages linking to this one — sync's `linked_from:`
-     (content paths), each looked up; one gone from the site is dropped.
-     A fold, open, always in the right column: page.html's between "This page"
-     and the timeline/tree; section.html's above the filters list.js appends.
+{{/* "Links to this page": the pages linking to this one (linked-pages.html), by
+     title. A fold, open, below page.html's article — the foot of its content;
+     `#links-here`, page-meta.html's "Linked from" row jumps to it.
+     Not on sections: sync writes their `linked_from:` too, unshown.
      Never inside data-pagefind-body: other pages' titles aren't
      this page's text. Nothing if none. Expects a page. */}}
-{{- $pages := slice -}}
-{{- range .Params.linked_from -}}
-  {{- with site.GetPage (printf "/%s" .) -}}{{- $pages = $pages | append . -}}{{- end -}}
-{{- end -}}
-{{- with $pages -}}
-<details class="side-block fold linked-from" open>
+{{- with partial "linked-pages.html" . -}}
+<details class="side-block fold linked-from" id="links-here" open>
   <summary><span class="side-heading">Links to this page<span class="count">{{ len . }}</span></span></summary>
-  <nav aria-label="Linked from">
+  <nav aria-label="Links to this page">
     <ul>
       {{- range sort . "LinkTitle" }}
       <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>

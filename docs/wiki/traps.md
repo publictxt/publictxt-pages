@@ -87,8 +87,7 @@ source of `@params`.
 
 A template's `{{ define "aside" }}` is its right column; none, no column. List filters
 are JS-only: `section.html`/`term.html` emit an empty `[data-list-controls]` aside that
-`list.js` claims and appends to — after any "Linked from" (`linked-from.html`), server-rendered
-in `section.html`'s; search's filters are server-rendered in `search.html`'s aside.
+`list.js` claims and fills; search's filters are server-rendered in `search.html`'s aside.
 Below 900px, `dock()` (`layout.js`) moves them into the page, and `main.css` hides the
 aside by `:empty` — so these asides must hold no whitespace (`{{- -}}`) around their child.
 
