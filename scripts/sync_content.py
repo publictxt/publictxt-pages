@@ -36,6 +36,10 @@ fixing what Hugo can't handle natively. Never modifies the source; wipes dest.
   * A follow gets `follow_name:` (its name: what forks call their source), and
     its `url:` becomes `follow_url:`, canonical: Hugo reads `url:` as the
     page's own address. Dropped from every other document in `follows/`.
+  * A page linked to — a `.md` link or embed, as written in the output, that
+    reaches a page written here — gets `linked_from:`, the linking pages'
+    content paths, sorted (backlinks). Self-links, links into code, and
+    links to pages not on the site don't count.
   * Warns on a page under `bookmarks/` (not `bookmarks/wiki/`) with no
     `bookmark:` URL — only that key makes a bookmark.
 
@@ -88,7 +92,8 @@ UPDATED_LINE_RE = re.compile(r"^updated: .*$", re.MULTILINE)
 LEGACY_KEYS = {"date": "created", "lastmod": "updated"}
 # Written by sync from a fork's source (sources.py); never read from the source repo.
 COMPUTED_KEYS = ("source_name", "source_rating", "source_follow", "source_original", "source_kind",
-                 "license_name", "license_url", "follow_name", "follow_url", "in_community")
+                 "license_name", "license_url", "follow_name", "follow_url", "in_community",
+                 "linked_from")
 IN_COMMUNITY = "in_community: true"   # page-collections.html: the `community` collection
 
 
@@ -213,6 +218,46 @@ def link_originals(body: str, rel: str, notes: set[str], mirrors: dict[str, Foll
         return m.group(0)
 
     return LINK_DEST_RE.sub(repl, body)
+
+
+def outbound_links(body: str, rel: str) -> list[list[str]]:
+    """The `.md` links and embeds in the page at `rel`, each as link_targets()'
+    candidates, in the order Hugo's link hook tries them."""
+    out = []
+    for m in LINK_DEST_RE.finditer(body):
+        dest = m.group("dest")
+        if dest is None:
+            continue
+        raw = dest[1:-1] if dest.startswith("<") else dest
+        path = raw.partition("#")[0]
+        if path.lower().endswith(".md") and "://" not in path:
+            out.append(link_targets(unquote(path), rel))
+    return out
+
+
+def backlinks(links: dict[str, list[list[str]]]) -> dict[str, list[str]]:
+    """`links`: each written page's content path -> outbound_links(). Returns
+    each linked page -> the pages linking to it, sorted; the first candidate
+    that is a written page wins, case-folded as Hugo matches paths."""
+    written = {rel.casefold(): rel for rel in links}
+    found: dict[str, set[str]] = {}
+    for source, candidates in links.items():
+        for targets in candidates:
+            hit = next((written[t.casefold()] for t in targets if t.casefold() in written), None)
+            if hit and hit != source:
+                found.setdefault(hit, set()).add(source)
+    return {target: sorted(sources) for target, sources in found.items()}
+
+
+def write_backlinks(dest: Path, found: dict[str, list[str]]) -> None:
+    """Append `linked_from:` to each linked page's front matter (normalise_md
+    always writes one)."""
+    for target, sources in found.items():
+        path = dest / target
+        text = path.read_text(encoding="utf-8")
+        end = text.index("\n---\n", 3)
+        lines = "".join(f"\n  - {yaml_str(s)}" for s in sources)
+        path.write_text(text[:end] + "\nlinked_from:" + lines + text[end:], encoding="utf-8")
 
 
 def lacks_bookmark_url(rel: str, fm: str | None, is_index: bool) -> bool:
@@ -524,6 +569,7 @@ def sync(src: Path, dest: Path, resolver: DateResolver | None = None) -> tuple[i
     pages: dict[Path, Stamp] = {}     # regular page -> stamp, for index inheritance
     indexes: dict[Path, Stamp] = {}   # existing section index -> stamp
     titles: dict[str, str] = {}       # nested tag's term path -> its name
+    links: dict[str, list[list[str]]] = {}   # written page's content path -> outbound_links()
 
     for path in sorted(src.rglob("*")):
         if any(part in SKIP_DIRS for part in path.relative_to(src).parts):
@@ -566,8 +612,11 @@ def sync(src: Path, dest: Path, resolver: DateResolver | None = None) -> tuple[i
                 computed.append(IN_COMMUNITY)
             originals = lambda body: link_originals(body, rel, notes, mirrors, source)  # noqa: E731
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(normalise_md(text, rel, stamp, titles, from_heading, computed, moved, originals),
-                              encoding="utf-8")
+            out = normalise_md(text, rel, stamp, titles, from_heading, computed, moved, originals)
+            target.write_text(out, encoding="utf-8")
+            # A folder note's _index.md stays in its folder: its links resolve alike.
+            out_rel = target.relative_to(dest).as_posix()
+            links[out_rel] = outbound_links(split_front_matter(out)[1], out_rel)
             (indexes if is_index else pages)[target] = stamp
             md_count += 1
         else:
@@ -578,6 +627,7 @@ def sync(src: Path, dest: Path, resolver: DateResolver | None = None) -> tuple[i
     newest = newest_updated_by_folder(dest, pages)
     md_count += add_missing_indexes(dest, resolver.built_at, newest, community_dirs)
     inherit_index_dates(indexes, newest)
+    write_backlinks(dest, backlinks(links))
     write_term_pages(dest, titles)   # after add_missing_indexes: tags/ is no section
     return md_count, other_count, unpublished
 

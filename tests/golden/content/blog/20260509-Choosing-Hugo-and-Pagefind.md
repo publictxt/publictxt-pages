@@ -10,6 +10,9 @@ created_source: path
 updated: 2026-05-09
 source_path: "blog/20260509-Choosing-Hugo-and-Pagefind.md"
 tags: ["hugo", "publictxt", "writing"]
+linked_from:
+  - "_index.md"
+  - "wiki/Projects/PublicTxt/publictxt-pages.md"
 ---
 _A publictxt-pages dev post_
 

@@ -738,6 +738,9 @@ a.pager:hover { color: var(--accent); border-color: var(--accent); text-decorati
 .single-meta time { font-size: 0.85rem; margin-right: 0.3rem; }
 
 .prose { max-width: var(--content-max); }
+.linked-from { max-width: var(--content-max); margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.linked-from h2 { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 0.4rem; }
+.linked-from ul { margin: 0; padding-left: 1.2rem; }
 .prose h2 { font-size: 1.35rem; margin-top: 2rem; }
 .prose h3 { font-size: 1.1rem; }
 .prose h2, .prose h3, .prose h4 { line-height: 1.3; }

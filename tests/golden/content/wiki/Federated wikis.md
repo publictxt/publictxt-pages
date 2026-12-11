@@ -16,6 +16,9 @@ source_name: "ann-notes"
 source_rating: 4
 source_follow: "follows/ann-notes.md"
 source_original: "https://github.com/example/notes/blob/85f3c01ab408f962ce6ba605e40c96f606e381f9/wiki/Federated%20wikis.md"
+linked_from:
+  - "follows/ann-notes.md"
+  - "notes/forked-from-a-local-vault.md"
 ---
 A fork: this author's own page, made from one in a followed repo, with where it came
 from in `fork_*` keys. It lives in this repo's own folders, so lists and search show

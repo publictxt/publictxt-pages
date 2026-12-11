@@ -15,6 +15,7 @@
 {{ with .Content }}
 <div class="prose" data-pagefind-body>{{ . }}</div>
 {{ end }}
+{{ partial "linked-from.html" . }}
 
 {{ if partial "tree/enabled.html" . }}{{ partial "tree/content.html" . }}{{ end }}
 {{ if partial "timeline/enabled.html" . }}{{ partial "timeline/content.html" . }}{{ end }}

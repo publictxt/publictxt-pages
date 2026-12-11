@@ -121,6 +121,9 @@ Below that, **where it sits**:
 
 Root-level pages get neither.
 
+Below the content: **Linked from** — every page on the site that links to or embeds this
+one with a `.md` link, by title. Section pages get it too.
+
 Footer: your content licence, if set ([`params.license`](configuration.md)) — on a
 mirror, its source's; **Improve
 this page** opens the note in your repo's GitHub editor. The deploy workflow sets where

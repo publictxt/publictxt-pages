@@ -5,6 +5,8 @@ created_source: path
 updated: 2025-03-01T12:00:00+00:00
 source_path: "blog/2024/2024-10-13-why-plain-text.md"
 tags: ["plaintext", "writing", "publictxt"]
+linked_from:
+  - "wiki/Site/Search.md"
 ---
 [#plaintext](/tags/plaintext/) [#writing](/tags/writing/) [#publictxt](/tags/publictxt/)
 

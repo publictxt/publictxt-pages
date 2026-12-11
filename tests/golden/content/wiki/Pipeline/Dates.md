@@ -8,6 +8,9 @@ created_source: git
 updated: 2025-03-01T12:00:00+00:00
 source_path: "wiki/Pipeline/Dates.md"
 tags: ["pipeline", "dates"]
+linked_from:
+  - "wiki/Pipeline/Hashtags.md"
+  - "wiki/Pipeline/_index.md"
 ---
 [Pipeline](_index.md) -> [Hashtags](Hashtags.md) -> Dates [#pipeline](/tags/pipeline/) [#dates](/tags/dates/)
 

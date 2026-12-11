@@ -5,6 +5,10 @@ created_source: git
 updated: 2025-03-01T12:00:00+00:00
 source_path: "wiki/Projects/PublicTxt/PublicTxt.md"
 tags: ["publictxt", "commons"]
+linked_from:
+  - "_index.md"
+  - "wiki/Pipeline/_index.md"
+  - "wiki/_index.md"
 ---
 see the repo here [https://github.com/publictxt/publictext](https://github.com/publictxt/publictext)
 

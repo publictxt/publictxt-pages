@@ -16,7 +16,8 @@ Hugo never reads the source repo — only what sync writes: `build/content/`, `b
 scripts/sync_content.py     source repo -> build/content: titles, dates,
                             hashtags, source_path, folder notes (`is-folder-index`) -> _index.md, skips (incl. `publish: off`, `params.excludeFolders`, `params.skipFiles`);
                             reads `params.titleFromHeading`; a fork's or a mirror's source_* keys, a follow's `follow_name` and `url` -> `follow_url`;
-                            `in_community` (`params.communityFolder`); links to pages not mirrored -> the original
+                            `in_community` (`params.communityFolder`); links to pages not mirrored -> the original;
+                            backlinks -> `linked_from:` on the linked page
 scripts/sources.py          follows, forks, mirrors and the join: a fork's or a mirror's source, source rating, licence, link to the original;
                             follows' mirror folders
 scripts/licenses.py         a `license:` value (CC SPDX id, URL, text) -> name + URL, for a mirror's licence
@@ -37,6 +38,7 @@ tests/test_golden.py        example/txt through sync vs tests/golden/;
 tests/test_dates.py         the date ladder, which the golden test fixes
 tests/test_title.py         derive_title: the H1 on the first line only; titleFromHeading
 tests/test_folder_index.py  `is-folder-index: true`: a note as its folder's _index.md; links to it rewritten
+tests/test_backlinks.py     `linked_from:`: which links count, how they resolve
 tests/test_exclude.py       params.excludeFolders (whole subtrees) and params.skipFiles, left out of sync
 tests/test_sources.py       sources.py: canonical URLs, follows, the join; what sync writes from it
 tests/test_licenses.py      licenses.resolve: CC ids and URLs, free text
@@ -70,6 +72,7 @@ layouts/_partials/
   sidebar.html          left nav: sections / categories / tag cloud
   page-meta.html        "This page": a page's meta, in its right column
   page-timeline.html    below it: a timeline with titles — timelineCollections', or the section's
+  linked-from.html      "Linked from", below a page's or section's content: sync's `linked_from:` looked up
   breadcrumbs.html      .Ancestors trail
   footer.html           [params.footer] wording; the page's licence link; edit-in-repo link
   license.html          a page's licence: the site's, or a mirror's source's (returns name, url)
