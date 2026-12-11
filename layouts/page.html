@@ -20,12 +20,12 @@
     {{ .Content }}
   </div>
 </article>
-{{ partial "linked-from.html" . }}
 {{ end }}
 
 {{ define "aside" }}
 <aside class="aside" aria-label="This page">
   {{ partial "page-meta.html" . }}
+  {{ partial "linked-from.html" . }}
   {{ if partial "tree/enabled.html" . }}{{ partial "tree/aside.html" . }}{{ else }}{{ partial "page-timeline.html" . }}{{ end }}
 </aside>
 {{ end }}

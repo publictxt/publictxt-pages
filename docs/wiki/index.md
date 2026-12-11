@@ -58,10 +58,10 @@ tests/js/timeline.test.mjs  timeline.js: year/month grouping, ?month= spelling, 
 layouts/baseof.html               shell: header + ☰, nav | main | "aside" block;
                                   data-base + data-index on <html>
 layouts/home.html                 hero, Recent list; aside: its filters
-layouts/page.html                 single page; data-pagefind-body; aside: page meta, then
-                                  folder tree (treeSections) or timeline
+layouts/page.html                 single page; data-pagefind-body; aside: page meta, Linked from,
+                                  then folder tree (treeSections) or timeline
 layouts/section.html              index body as prose, folder tree (treeSections) and/or
-                                  timeline (timelineSections), browse list; aside: its filters
+                                  timeline (timelineSections), browse list; aside: Linked from, its filters
 layouts/term.html                 /tags/<term>/; aside: its filters
 layouts/taxonomy.html             /tags/
 layouts/search.html               search UI shell, filters in its aside; search.js fills it
@@ -72,7 +72,7 @@ layouts/_partials/
   sidebar.html          left nav: sections / categories / tag cloud
   page-meta.html        "This page": a page's meta, in its right column
   page-timeline.html    below it: a timeline with titles — timelineCollections', or the section's
-  linked-from.html      "Linked from", below a page's or section's content: sync's `linked_from:` looked up
+  linked-from.html      "Linked from", a fold in the right column of pages and sections; sync's `linked_from:`
   breadcrumbs.html      .Ancestors trail
   footer.html           [params.footer] wording; the page's licence link; edit-in-repo link
   license.html          a page's licence: the site's, or a mirror's source's (returns name, url)
