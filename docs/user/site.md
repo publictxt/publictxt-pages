@@ -121,9 +121,9 @@ Below that, **where it sits**:
 
 Root-level pages get neither.
 
-Between the two: **Linked from** — every page on the site that links to or embeds this
-one with a `.md` link, by title, with a count; click its heading to fold it away. Section
-pages show it too, at the top of their right column, above the list's filters.
+At the foot of the page, above the footer: **Links to this page** — every page on the site that
+links to or embeds this one with a `.md` link, by title, with a count; click its heading
+to fold it away. Section pages don't show it.
 
 Footer: your content licence, if set ([`params.license`](configuration.md)) — on a
 mirror, its source's; **Improve

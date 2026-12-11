@@ -738,7 +738,7 @@ a.pager:hover { color: var(--accent); border-color: var(--accent); text-decorati
 .single-meta time { font-size: 0.85rem; margin-right: 0.3rem; }
 
 .prose { max-width: var(--content-max); }
-.linked-from { border-left: 3px solid var(--accent); }
+.linked-from { border-left: 3px solid var(--accent); max-width: var(--content-max); margin-top: 2rem; }
 .linked-from .count { margin-left: 0.3rem; color: var(--accent); }
 .linked-from ul { list-style: none; margin: 0; padding: 0; max-height: 20rem; overflow-y: auto; font-size: 0.85rem; }
 .linked-from li + li { margin-top: 0.35rem; }

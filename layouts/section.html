@@ -30,12 +30,7 @@
 {{ end }}
 {{ end }}
 
-{{/* "Linked from", then — as term.html, only with a list to filter — list.js
-     appends the filters. Neither: no column. No whitespace inside: see traps.md. */}}
+{{/* As term.html; only with a list to filter. */}}
 {{ define "aside" }}
-{{- $list := (partial "section-pages.html" .).pages -}}
-{{- $linked := partial "linked-from.html" . -}}
-{{- if or $list $linked -}}
-<aside class="aside" aria-label="{{ if $list }}Filters{{ else }}This page{{ end }}"{{ if $list }} data-list-controls{{ end }}>{{ $linked }}</aside>
-{{- end -}}
+{{ if (partial "section-pages.html" .).pages }}<aside class="aside" aria-label="Filters" data-list-controls></aside>{{ end }}
 {{ end }}

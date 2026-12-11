@@ -80,7 +80,7 @@ Items marked **(TBD)** are not built.
   - `params.excludeFolders` leaves whole folders out, likewise hidden not private. Links into them dangle.
   - `![alt](youtube-url)` embeds the video; `![alt](file.mp3)` (and other common audio) a player.
   - Relative media must sit beside the note or in a top-level media folder; otherwise it's left as written, with a build warning.
-  - Backlinks: in the right column — a page's between its details and its timeline/tree, a section's above its filters — a foldable "Linked from" lists the pages whose `.md` links or embeds reach it, by title. Built at sync (`linked_from:`); kept out of its search text. Wikilinks don't count until they're converted (TBD).
+  - Backlinks: at the foot of a page's content (not a section's), a foldable "Links to this page" lists the pages whose `.md` links or embeds reach it, by title. Built at sync (`linked_from:`); kept out of its search text. Wikilinks don't count until they're converted (TBD).
   - `![](page.md)` on its own line embeds that page, one level deep; inline it's a link. `#heading` section embeds (TBD).
   - A ` ```dataview ` block `LIST FROM #tag` (optional `LIMIT n`) embeds that tag's pages. Other Dataview queries stay code; multiple tags, `WHERE`, `SORT` (TBD).
 - Date properties: convert YYYYMMDD to the required format (TBD).
