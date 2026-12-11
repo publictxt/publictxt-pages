@@ -141,10 +141,6 @@ logs, or a **folder tree** for reference material. See [The published site](site
   # Other pages get their own section's timeline. [] = every page its section's.
   timelineCollections = ["blog", "posts"]
 
-  # Tags given a chip on that shared timeline (include/exclude) — e.g. journal
-  # entries among blog posts. [] = none.
-  timelineTags = ["journal"]
-
   # Sections whose pages show a folder tree instead of the timeline.
   treeSections = ["wiki", "community"]
 ```
@@ -273,7 +269,6 @@ title = "Jo's notes"
   favicon = "media/icon.png"
   sectionOrder = ["blog", "wiki", "bookmarks", "notes"]
   timelineCollections = ["blog"]
-  timelineTags = []
   treeSections = ["wiki", "community"]
   excludeFolders = ["settings/Templates"]
   skipFiles = ["CNAME", ".gitignore", "README.md"]
