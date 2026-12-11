@@ -109,6 +109,7 @@ Right column, top: **this page's details** —
 - collections, created and updated dates, categories, rating stars, tags
 - the bookmark link, if any; "Posted on" links to where it was cross-posted
 - for a [mirror or a fork](writing.md#follows-and-forks), its source and a link to the original
+- how many pages link here, a jump to **Links to this page** below
 
 Below that, **where it sits**:
 

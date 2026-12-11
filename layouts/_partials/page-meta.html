@@ -1,6 +1,7 @@
 {{/*
   "This page": a page's collections, dates, rating, bookmarks, "Posted on" links,
-  source (a fork's), repository (a follow's), categories and tags — page.html's right column. Takes the page.
+  source (a fork's), repository (a follow's), categories, tags and a count of
+  the pages linking here, a jump to linked-from.html's list — page.html's right column. Takes the page.
 */}}
 <div class="side-block page-meta">
   <h2 class="side-heading">This page</h2>
@@ -71,6 +72,10 @@
     <dd class="chip-row">
       {{ range . }}<a class="chip" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
     </dd>
+    {{ end }}
+    {{ with partial "linked-pages.html" . }}
+    <dt>Linked from</dt>
+    <dd><a href="#links-here">{{ len . }} page{{ if ne (len .) 1 }}s{{ end }} ↓</a></dd>
     {{ end }}
   </dl>
 </div>

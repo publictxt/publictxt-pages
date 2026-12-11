@@ -70,9 +70,10 @@ layouts/404.html
 layouts/_partials/
   head.html             title, description, favicon, Mastodon rel="me", rel="license", stylesheet, nav.js
   sidebar.html          left nav: sections / categories / tag cloud
-  page-meta.html        "This page": a page's meta, in its right column
+  page-meta.html        "This page": a page's meta, in its right column; "Linked from" count
   page-timeline.html    below it: a timeline with titles — timelineCollections', or the section's
-  linked-from.html      "Linked from", a fold at the foot of a page's content; sync's `linked_from:`
+  linked-pages.html     only reader of `linked_from:` (sync's): the pages linking here (returns them)
+  linked-from.html      "Links to this page", a fold at the foot of a page's content
   breadcrumbs.html      .Ancestors trail
   footer.html           [params.footer] wording; the page's licence link; edit-in-repo link
   license.html          a page's licence: the site's, or a mirror's source's (returns name, url)

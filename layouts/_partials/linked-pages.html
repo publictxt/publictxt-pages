@@ -1,0 +1,9 @@
+{{/* The pages linking to this one: sync's `linked_from:` (content paths), each
+     looked up; one gone from the site is dropped. Unsorted. Shared by
+     linked-from.html's list and page-meta.html's count, so they agree.
+     Expects a page; returns a slice of pages, empty if none. */}}
+{{- $pages := slice -}}
+{{- range .Params.linked_from -}}
+  {{- with site.GetPage (printf "/%s" .) -}}{{- $pages = $pages | append . -}}{{- end -}}
+{{- end -}}
+{{- return $pages -}}
