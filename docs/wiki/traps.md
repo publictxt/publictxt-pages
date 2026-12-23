@@ -25,8 +25,8 @@ search. Add one to both, or search cards go without it. What's still implemented
 | stars in `page-meta.html` | `ratingHTML()` in `cards.js` |
 | unrated sort value 2.5 in `pagefind-keys.html` | `UNRATED` in `sorts.js` |
 | own pages' source rating sort value 6 in `pagefind-keys.html` | `OWN_SOURCE` in `sorts.js` |
-| `copy` `"none"` on this repo's own pages, in `pagefind-keys.html`; `unset` in `chip-facets.html` | `d.unset` dropped from chips in `search.js` |
-| `source-rating` `"none"` on this repo's own pages, in `pagefind-keys.html` | `NO_SOURCE` in `cards.js`; `sourceRatingPasses()` is the lists' rule, `pagefindFilters()` search's |
+| `copy` and `source-rating` `"none"` on this repo's own pages, in `pagefind-keys.html`; `unset` in `chip-facets.html` | `d.unset` dropped from chips in `search.js` |
+| `"unrated"` in `pagefind-keys.html` | `UNRATED_VALUE` in `facets.js`, which the lists use for a page with no `rating` |
 | `created`'s `2006-01-…` form in `list-json.html` | `monthOf()` in `timeline.js` reads its digits |
 | Pagefind `month` filter, `"2006-01"`, in `pagefind-keys.html` | `countsTree()` in `timeline.js`, `?year=&month=` → `month` in `search.js` |
 | sticky pages first: `sticky-first.html` (no-JS lists) | `stickyFirst()`, `pinsUnder()` in `sorts.js`; not search (one Pagefind sort key) |

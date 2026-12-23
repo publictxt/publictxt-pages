@@ -118,7 +118,7 @@ folder (its `folder:`, else its name) instead. A link into a mirror folder that 
 no page — one not mirrored — goes to the original ([Follows and forks](writing.md#follows-and-forks)).
 
 `filter` starts the list filtered — chip filters spelled as in the list's URL
-(`tag=a&tag-not=b&collection=blog`). Set it to `""` to stop a parent folder's from
+(`tag=a&tag-not=b&collection=blog`, `rating=5&rating=4`). Set it to `""` to stop a parent folder's from
 applying. *Reset* returns to it; a link carrying any chip filter replaces it.
 
 Readers can still change the sort, the page size and the filters; these are where they start. A
@@ -181,8 +181,8 @@ whole default — list every facet you want, in display order.
   # defaults: states = ["include", "exclude"], match = ["all", "any"]
 ```
 
-The **Source** and **Copy** filters (the [Community](site.md#community) block) aren't in
-this list: Source shows whenever a list has pages from more than one source, Copy where
+The **Rating** filter isn't in this list: it shows, first, whenever a list's ratings vary.
+Nor are **Source**, **Copy** and **Source rating** (the [Community](site.md#community) block): Source shows whenever a list has pages from more than one source, Copy where
 some of its pages are forks or mirrors. `ownSource` names your own
 pages there:
 
