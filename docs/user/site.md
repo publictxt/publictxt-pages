@@ -63,7 +63,8 @@ in your browser for lists and search; not part of the URL.
 - Several included: **all** (pages with every one) or **any**, via the toggle.
 - More than 20 tags: the rest are behind **+N more**, or press the **magnifier** beside
   *Tags* and type part of a name to find one. Picked tags stay in view; Esc closes the box.
-- **Rating** chips: one at a time, each meaning "this many stars or more".
+- **Rating** chips: one per rating in use, and Unrated. Pick any combination — ★5 and ★4
+  for "4 or more", ★3 and Unrated for what needs another look. No ✕ or toggle here.
 - Each filter group folds; a folded group shows how many values are picked. Folds are
   remembered across lists and search.
 
@@ -93,8 +94,8 @@ appears under Filters, in lists and in search:
   `?copy-not=mirrored`). Your own pages are neither, so picking one leaves them out.
 - **Sort by source** — *Top rated source* / *Lowest rated source*, in the Sort menu where
   a list has mirrors or forks. Your own pages count as above any source.
-- **Source rating** — your rating of the repo (the follow's `rating`), as a minimum:
-  ★4+ shows mirrors and forks from repos you rated 4 or 5. "Unrated" is those from repos
+- **Source rating** — your rating of the repo (the follow's `rating`), in any combination,
+  as Rating: ★4 shows mirrors and forks from repos you rated 4. "Unrated" is those from repos
   you haven't rated. Your own pages have no source rating, so picking one leaves them out.
 - A mirror's or a fork's card says **from** *source* — a link to the follow's note; hover for the
   repo, your rating and the follow's description. Its page shows the source's rating too.

@@ -134,8 +134,8 @@ rating: 4                       # 1–5
 ```
 
 Categories must be on the [configured list](configuration.md#categories) (else ignored,
-with a build warning). Ratings show as stars and drive *Top rated* sorting and a
-minimum-rating filter.
+with a build warning). Ratings show as stars and drive *Top rated* sorting and the
+[Rating filter](site.md#browse-lists-sort-and-filter).
 
 ## Sticky pages
 

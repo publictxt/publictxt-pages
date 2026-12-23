@@ -7,8 +7,6 @@
 // without it means whatever the config's default is now. Likewise a list's
 // default filter (`filter:`, chipFacets().write).
 
-import { ratingFilterLabel, UNRATED_FILTER } from "./cards.js";
-
 export const STATES = ["include", "exclude"];
 export const MODES = ["all", "any"];
 
@@ -20,17 +18,41 @@ export const MODES = ["all", "any"];
 // `copy` — "forked" or "mirrored" — has no `missing`: this repo's own pages
 // are no copy, so they carry no value. In Pagefind they carry `unset`,
 // "none" (a page lacking a filter drops out of searches on it), never a chip.
+// Optional: `values`, for a facet that isn't one index.json field; `order`, its
+// chips' (else by count, byChipOrder); `name`, a value as shown (else `prefix` + it);
+// `status`, a word before it in the status line; `atLeast`, how many values make a choice worth showing.
+//
+// Ratings: a page has one, so includes are any-of. In the sort's order,
+// unrated between 3 and 2 (UNRATED, sorts.js). A source's rating is a fork's or
+// a mirror's; this repo's own pages have none, not even "unrated".
+const UNRATED_VALUE = "unrated";   // = pagefind-keys.html's
+const RATING = {
+  prefix: "", atLeast: 2, order: ["5", "4", "3", UNRATED_VALUE, "2", "1"],
+  name: (v) => v === UNRATED_VALUE ? "Unrated" : "★" + v,
+};
+const ratingValue = (r) => [r ? String(r) : UNRATED_VALUE];
 const BUILTIN = {
+  rating: { ...RATING, values: (it) => ratingValue(it.rating) },
   collection: { item: "collections", prefix: "", shared: true },
   category: { item: "categories", prefix: "" },
   tag: { item: "tags", prefix: "#", limit: 20 },
-  source: { item: "source", prefix: "" },
+  source: { item: "source", prefix: "", atLeast: 2 },
   copy: { item: "copy", prefix: "" },
+  "source-rating": { ...RATING, status: "source ", values: (it) => it.source ? ratingValue(it.sourceRating) : [] },
 };
 
 // A page's values for facet `d` (a def): index.json holds a list, one value
 // or nothing — then `missing`, if the facet has one.
-export const facetValues = (d, item) => [].concat(item[d.item] ?? d.missing ?? []).filter(Boolean);
+export const facetValues = (d, item) => d.values ? d.values(item)
+  : [].concat(item[d.item] ?? d.missing ?? []).filter(Boolean);
+
+// A value of facet `d` as its chip and the status line show it.
+export const valueName = (d, v) => d.name ? d.name(v) : d.prefix + v;
+
+// Compares [value, count] pairs into facet `d`'s chip order.
+export const byChipOrder = (d) => d.order
+  ? (a, b) => d.order.indexOf(a[0]) - d.order.indexOf(b[0])
+  : (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]);
 
 // The chip facets from config — @params' chipFacets (chip-facets.html: order,
 // label, states, match → `modes`), passed in so this module stays Hugo-free. `defs` in display order;
@@ -56,7 +78,7 @@ export function chipFacets(config) {
     },
     clear: (s) => keys.forEach((k) => clearFacet(s[k])),
     anySet: (s) => keys.some((k) => isSet(s[k])),
-    describe: (s) => defs.flatMap((d) => describe(s[d.key], d.prefix)),
+    describe: (s) => defs.flatMap((d) => describe(s[d.key], (v) => valueName(d, v)).map((part) => (d.status || "") + part)),
   };
 }
 
@@ -132,9 +154,9 @@ export function pagefindConditions(f, ownIncludes = true) {
 }
 
 // Status line parts: "#a or #b", "not #c".
-export function describe(f, prefix = "") {
-  const inc = [...f.inc].map((v) => prefix + v).join(f.match === "any" ? " or " : " · ");
-  return [inc, ...[...f.exc].map((v) => "not " + prefix + v)].filter(Boolean);
+export function describe(f, name = (v) => v) {
+  const inc = [...f.inc].map(name).join(f.match === "any" ? " or " : " · ");
+  return [inc, ...[...f.exc].map((v) => "not " + name(v))].filter(Boolean);
 }
 
 export const chipState = (f, v) => f.inc.has(v) ? "include" : f.exc.has(v) ? "exclude" : "";
@@ -317,38 +339,4 @@ export function foldHint(picked, toggle) {
     out.push(toggle);
   }
   return out;
-}
-
-// ---- rating -------------------------------------------------------------
-// {"5": n, "4": n, "unrated": n} exact counts -> the same keys counting that
-// rating or better, as a `?rating=` minimum filters. Unrated stays exact.
-export function ratingCounts(exact) {
-  const out = {};
-  for (const r of ["1", "2", "3", "4", "5"]) {
-    out[r] = Object.entries(exact).reduce((sum, [k, c]) => sum + (k !== UNRATED_FILTER && Number(k) >= Number(r) ? c : 0), 0);
-  }
-  out[UNRATED_FILTER] = exact[UNRATED_FILTER] || 0;
-  return out;
-}
-
-// Rating chips, one at a time: `values` the ratings to offer ("5"…"1",
-// "unrated"), `counts` per ratingCounts(), `current` the ?rating= value.
-// Pressing the set chip clears it. `onPick(value)` then.
-export function ratingChips(values, counts, current, onPick) {
-  return values.map((v) => {
-    const on = v === current;
-    const label = ratingFilterLabel(v);
-    const count = counts[v] || 0;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip filter-chip" + (on ? " active" : "") + (count === 0 && !on ? " empty" : "");
-    b.setAttribute("aria-pressed", String(on));
-    b.title = on ? "Click to clear" : "Click to show " + label;
-    const n = document.createElement("span");
-    n.className = "count";
-    n.textContent = count;
-    b.append(label, n);
-    b.addEventListener("click", () => onPick(on ? "" : v));
-    return b;
-  });
 }
