@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  addsPages, byChipOrder, chipFacets, describe, facetValues, hideByDefault, matches, pagefindConditions, press, readFacet, shownValues, toggleInclude,
+  addsPages, byChipOrder, chipFacets, describe, facetValues, hideByDefault, matches, matchesName, pagefindConditions, press, readFacet, shownValues, toggleInclude,
   writeFacet,
 } from "../../assets/js/facets.js";
 import { normaliseSort, parseSort, sortLabel, pinsUnder, sortsFor, stickyFirst, SORTS } from "../../assets/js/sorts.js";
@@ -270,6 +270,15 @@ test("ratings: chips in the sort's order; the status line names them", () => {
   const counts = [["1", 9], ["unrated", 50], ["5", 1], ["3", 2], ["4", 7]];
   assert.deepEqual(counts.sort(byChipOrder(RATINGS.defs[0])).map(([v]) => v), ["5", "4", "3", "unrated", "1"]);
   assert.deepEqual(RATINGS.describe(RATINGS.read(qs("rating=5&rating=unrated&source-rating=4"))), ["★5 or Unrated", "source ★4"]);
+});
+
+test("name: every word, in the title or the file name, any case and order", () => {
+  const it = { title: "Choosing a generator", file: "20260915-Hugo-notes.md" };
+  for (const s of ["", "  ", "GENER", "hugo-n", "notes 2026", "hugo choosing", it.file]) assert.ok(matchesName(it, s), s);
+  for (const s of ["pagefind", "hugo pagefind"]) assert.ok(!matchesName(it, s), s);
+  assert.ok(matchesName({ title: "x", file: "cafe\u0301.md" }, "caf\u00e9"));   // macOS spelling
+  assert.ok(matchesName({ title: "No file" }, "file"));
+  assert.ok(!matchesName({ title: "No file" }, "undefined"));
 });
 
 test("stickyFirst: sticky pages first, each part's order kept (sticky-first.html)", () => {

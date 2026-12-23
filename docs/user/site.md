@@ -65,10 +65,13 @@ in your browser for lists and search; not part of the URL.
   *Tags* and type part of a name to find one. Picked tags stay in view; Esc closes the box.
 - **Rating** chips: one per rating in use, and Unrated. Pick any combination — ★5 and ★4
   for "4 or more", ★3 and Unrated for what needs another look. No ✕ or toggle here.
+- **Name** box, at the top: type part of a page's title or file name, in any case; with
+  several words, all must match (`2026 hugo`). A card shows its file name when the title
+  alone doesn't match. Folders don't count. Esc clears it. Lists only, not search.
 - Each filter group folds; a folded group shows how many values are picked. Folds are
   remembered across lists and search.
 
-**Every list state is in the URL** — sort, chips, page, date. Copy the address to share
+**Every list state is in the URL** — sort, chips, name, page, date. Copy the address to share
 exactly what you see.
 
 ## The list timeline

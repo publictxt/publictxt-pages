@@ -1,7 +1,7 @@
 // The one page card, for list.js and search.js. Item shape = index.json's
 // (list-json.html): { url, title, collections[], section, tags[], categories[],
 // created, updated, year, createdLabel, updatedLabel, arrived, copy, summary,
-// bookmarks[{url, label}], rating, source, sourceRating, sticky }. `sticky`: true on a sticky page (sticky.html), else absent. `source`: a fork's (the repo its
+// bookmarks[{url, label}], file, rating, source, sourceRating, sticky }. `sticky`: true on a sticky page (sticky.html), else absent. `source`: a fork's (the repo its
 // text came from), `sourceRating` that repo's 1–5; both absent on this repo's own pages. Display values come from Hugo; JS never
 // formats a date or a label.
 
@@ -79,6 +79,7 @@ function sourceChip(name, sources) {
  *   summaryHTML  pre-rendered HTML (a search excerpt with <mark>) in place of item.summary
  *   sources      @params' sources (sources.html), for the source chip: a link to
  *                the follow's page, the repo's details its tooltip
+ *   showFile     show item.file, the source file's name: the Name filter matched it, not the title alone
  *   stickyTag    @params' stickyTag: a sticky card's chip for it is left off — the pin says it
  */
 export function card(item, opts = {}) {
@@ -97,6 +98,7 @@ export function card(item, opts = {}) {
         `<span class="chip chip-collection">${escapeHTML(t)}</span>`).join("")}</span>` : ""}
     </div>
     ${item.source ? `<span class="page-card-source muted">from ${sourceChip(item.source, opts.sources)}</span>` : ""}
+    ${opts.showFile && item.file ? `<span class="page-card-file muted">${escapeHTML(item.file)}</span>` : ""}
     <span class="page-card-dates">${dateHTML(item)}${ratingHTML(item)}</span>
     ${(item.bookmarks || []).length ? `<div class="chip-row bookmark-links">${item.bookmarks.map((b) =>
       `<a class="chip chip-link" href="${escapeHTML(b.url)}" rel="noopener external" target="_blank">${escapeHTML(b.label)}</a>`).join("")}</div>` : ""}

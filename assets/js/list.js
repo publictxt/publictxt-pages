@@ -1,6 +1,6 @@
 // Browse lists: each `[data-list]` swaps Hugo's fallback <ul> for sortable,
 // filterable, paged cards from the site index. State lives in the URL:
-// ?rating=&tag=&category=&collection=&source=&source-rating=&year=&month=&sort=&page= (`q` is search's);
+// ?rating=&tag=&category=&collection=&source=&source-rating=&name=&year=&month=&sort=&page= (`q` is search's);
 // tag, category, collection and source also take -not / -match (facets.js); month
 // only with year (timeline.js).
 //
@@ -18,8 +18,8 @@
 // the list when narrow (layout.js). Sort, page size and the density toggle sit with the count.
 import { card, densityToggle } from "./cards.js";
 import * as params from "@params";   // js-params.html
-import { addsPages, byChipOrder, chipFacets, chipPicker, facetValues, filterChip, foldHint, hideByDefault, isSet, matches, matchToggle,
-  rememberFold, toggleInclude, valueName } from "./facets.js";
+import { addsPages, byChipOrder, chipFacets, chipPicker, facetValues, filterChip, foldHint, hideByDefault, isSet, matches, matchesName, matchToggle,
+  nameFilter, rememberFold, toggleInclude, valueName } from "./facets.js";
 import { dock } from "./layout.js";
 import { pageHolding, pageSizes, readPageSize, writePageSize } from "./page-size.js";
 import { siteIndex, scope } from "./site-index.js";
@@ -90,13 +90,15 @@ async function mount(root) {
 
   // ---- state <-> URL --------------------------------------------------
   // Chip facets by key (CHIPS.read).
-  const state = { sort: defaultSort, ...defaultChips(), year: "", month: "", page: 1 };
+  const state = { sort: defaultSort, ...defaultChips(), name: "", year: "", month: "", page: 1 };
   function readURL() {
     if (compact) return;
     const p = new URLSearchParams(location.search);
     state.sort = normaliseSort(p.get("sort") || defaultSort);
     if (!sorts.some(([v]) => v === state.sort)) state.sort = defaultSort;   // source rating, no forks
     Object.assign(state, CHIPS.readOr(p, defaultChips()));
+    state.name = hasName ? (p.get("name") || "").trim() : "";
+    nameBox.set(state.name);
     // No timeline (one month, or compact), no date filter: nothing would
     // show it or clear it.
     state.year = hasTimeline ? p.get("year") || "" : "";
@@ -108,6 +110,7 @@ async function mount(root) {
     const p = new URLSearchParams();
     if (s.sort !== defaultSort) p.set("sort", s.sort);
     CHIPS.write(p, s, defaults);
+    if (s.name) p.set("name", s.name);
     if (s.year) p.set("year", s.year);
     if (s.month) p.set("month", s.month);
     if (s.page > 1) p.set("page", String(s.page));
@@ -130,6 +133,11 @@ async function mount(root) {
   controls.innerHTML = `<summary><span class="side-heading">Filters</span></summary>`;
   const body = document.createElement("div");
   body.className = "list-controls-body";
+  // Outside `body`, so typing keeps focus. Replaces the history entry: Back
+  // leaves the list, not one letter.
+  const hasName = !compact && items.length > 1;
+  const nameBox = nameFilter((text) => { state.name = text; state.page = 1; render(false); });
+  if (hasName) controls.append(nameBox.box);
   controls.append(body);
   const community = document.createElement("details");
   community.className = "list-controls fold";
@@ -197,7 +205,7 @@ async function mount(root) {
     return [d.key, shown.length < (d.atLeast ?? 1) ? [] : shown.filter(([n]) => n !== own(d))];
   }));
   const offers = (d) => chipValues[d.key].length || isSet(defaults[d.key]);
-  const hasFilters = CHIPS.defs.some((d) => !COMMUNITY.includes(d) && offers(d));
+  const hasFilters = hasName || CHIPS.defs.some((d) => !COMMUNITY.includes(d) && offers(d));
   const hasCommunity = COMMUNITY.some(offers);
   // Nothing to pick in a single month. The newest year open to start,
   // or the ones the URL picked (readURL, below).
@@ -242,7 +250,7 @@ async function mount(root) {
       clear.className = "btn-ghost list-reset";
       clear.textContent = "Reset";
       clear.addEventListener("click", () => {
-        Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.page = 1;
+        Object.assign(state, defaultChips()); state.name = ""; nameBox.set(""); state.year = ""; state.month = ""; state.page = 1;
         for (const p of Object.values(pickers)) p.reset();
         render(true);
       });
@@ -301,7 +309,7 @@ async function mount(root) {
   }
 
   // Off the list's defaults: what Reset undoes.
-  const filtering = () => Boolean(!CHIPS.same(state, defaults) || state.year);
+  const filtering = () => Boolean(!CHIPS.same(state, defaults) || state.name || state.year);
   const dateLabel = () => state.month ? `${params.months[Number(state.month) - 1]} ${state.year}` : state.year;
 
   // The other filters narrow it; its own pick shows as pressed, not as a cut.
@@ -323,6 +331,7 @@ async function mount(root) {
   // Each filter as a test; `own` false drops a facet's includes (addsPages).
   const tests = {
     ...Object.fromEntries(CHIPS.keys.map((k) => [k, (it, own) => matches(state[k], FACETS[k].values(it), own)])),
+    name: (it) => !state.name || matchesName(it, state.name),
     // Month rides on year, so the timeline counts without both.
     year: (it) => (!state.year || it.year === state.year) && (!state.month || monthOf(it) === state.month),
   };
@@ -342,7 +351,7 @@ async function mount(root) {
       toggleInclude(state.tag, t);
       state.page = 1; render(true);
     };
-    list.replaceChildren(...slice.map((it) => card(it, { activeTags: state.tag?.inc, onTag, sources: params.sources, stickyTag: params.stickyTag })));
+    list.replaceChildren(...slice.map((it) => card(it, { activeTags: state.tag?.inc, onTag, sources: params.sources, stickyTag: params.stickyTag, showFile: !matchesName({ title: it.title }, state.name) })));
     if (compact) return;
     sortSelect.value = state.sort;
 
@@ -351,7 +360,7 @@ async function mount(root) {
     if (hasTimeline) drawTimeline(items.filter((it) => passes(it, "year")));
     renderPager(total);
     const n = filtered.length;
-    const what = [...CHIPS.describe(state), dateLabel()].filter(Boolean).join(" · ");
+    const what = [...CHIPS.describe(state), state.name && `name “${state.name}”`, dateLabel()].filter(Boolean).join(" · ");
     const extra = [what, total > 1 && `page ${state.page} of ${total}`].filter(Boolean).join(" · ");
     const detail = document.createElement("span");
     detail.className = "muted";

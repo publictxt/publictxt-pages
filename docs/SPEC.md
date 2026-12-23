@@ -43,6 +43,7 @@ Items marked **(TBD)** are not built.
   - Sort by Date, Recency, Alphabetical, Rating, Source rating (only where there are forks). Sort by Source/Author (TBD).
   - Community filters: Source, Source rating — see Sources.
   - Filters: Collection, Category, Tag, Rating (`rating:` 1–5 or unrated; any combination, `?rating=5&rating=4`), and Year/month picked from the timeline.
+  - Name filter: a text box in the Filters box; every word part of the title or the source file's name, not its folders (`?name=`). Search lacks it — Pagefind filters match whole values (TBD).
   - Tags past the first 20 fold behind "more"; a button by the heading opens a box that finds among all of them by part of the name.
   - Compact toggle for one-line cards.
   - Sticky pages (tagged `#sticky`, `stickyTag`) top a list under its default sort and the newest-first date sorts (Newest, Recently updated), with a pin on their cards; other sorts ignore it — oldest-first, title and rating ask a question a pin doesn't answer. Search shows the pin but doesn't sort on it.
