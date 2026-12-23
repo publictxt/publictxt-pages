@@ -4,6 +4,8 @@
   Hugo-made display values (labels, year) so JS never derives them.
   Text values are plain text, not HTML: cards.js escapes them. Hence the
   summary's htmlUnescape, last — truncate re-escapes (-> to -&gt;).
+  `file`: the source file's own name (sync's `source_path`), for the lists'
+  Name filter — a URL is Hugo's spelling of it.
 */}}
 {{ $items := slice }}
 {{ range . }}
@@ -19,6 +21,7 @@
       "year" (.Date.Format "2006")
       "summary" (.Summary | plainify | truncate 180 | htmlUnescape)
   }}
+  {{ with .Params.source_path }}{{ $item = merge $item (dict "file" (path.Base .)) }}{{ end }}
   {{ with partial "categories.html" . }}{{ $item = merge $item (dict "categories" .) }}{{ end }}
   {{ with partial "rating.html" . }}{{ $item = merge $item (dict "rating" .) }}{{ end }}
   {{ if partial "sticky.html" . }}{{ $item = merge $item (dict "sticky" true) }}{{ end }}
