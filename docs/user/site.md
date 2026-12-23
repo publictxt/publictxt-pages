@@ -61,6 +61,8 @@ in your browser for lists and search; not part of the URL.
 - Click a chip to **include** it; click again to clear.
 - Click its **✕** to **exclude** it (shown on hover, focus, or once set).
 - Several included: **all** (pages with every one) or **any**, via the toggle.
+- More than 20 tags: the rest are behind **+N more**, or press the **magnifier** beside
+  *Tags* and type part of a name to find one. Picked tags stay in view; Esc closes the box.
 - **Rating** chips: one at a time, each meaning "this many stars or more".
 - Each filter group folds; a folded group shows how many values are picked. Folds are
   remembered across lists and search.
