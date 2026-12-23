@@ -13,7 +13,7 @@ export const STATES = ["include", "exclude"];
 export const MODES = ["all", "any"];
 
 // What config can't change, per key. `key` is the URL param and Pagefind filter
-// (traps.md); `item` the index.json field; `limit` chips before "more". Lists
+// (traps.md); `item` the index.json field; `limit` chips before "more" and find (chipPicker). Lists
 // only: `shared` shows values every listed page has. From chip-facets.html,
 // not here: `missing`, the value of a page with none (a source: this repo's
 // own pages), and `group`, the section the facet sits in ("community").
@@ -190,6 +190,92 @@ export function matchToggle(f, onChange) {
   b.title = `Pages with ${f.match} of the selected; click for ${other}`;
   b.addEventListener("click", () => { f.match = other; onChange(); });
   return b;
+}
+
+// Which of a facet's values get a chip. `names` in chip order, `picked` the set
+// ones: always shown, last if they'd otherwise be cut. `text` finds in every name
+// (any part, any case, a leading # ignored); without it, the first `limit`
+// unless `all`. `hits`: how many `names` gave, before `picked`.
+export function shownValues(names, picked, { limit, all = false, text = "" } = {}) {
+  const want = text.trim().replace(/^#/, "").toLowerCase();
+  const cut = want ? names.filter((n) => n.toLowerCase().includes(want))
+    : all || !limit ? names : names.slice(0, limit);
+  return { shown: [...cut, ...picked.filter((v) => !cut.includes(v))], hits: cut.length, finding: want !== "" };
+}
+
+// Facet `d`'s chips, for lists and search alike: past `d.limit` they fold behind
+// "+N more", and a magnifier button opens a box that finds among them all.
+// Place `button` in the section's heading, `box` and `row` in its body, then
+// draw() on each render. Typing and "more" redraw only the chips, so the box
+// keeps focus; its text is no filter, so it isn't in the URL.
+export function chipPicker(d) {
+  const label = d.label.toLowerCase();
+  const row = document.createElement("div");
+  row.className = "chip-row";
+  const box = document.createElement("input");
+  box.type = "search";
+  box.className = "facet-find";
+  box.placeholder = `Find ${label}…`;
+  box.autocomplete = "off";
+  box.setAttribute("aria-label", "Find " + label);
+  box.hidden = true;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "facet-find-toggle";
+  button.title = "Find " + label;
+  button.setAttribute("aria-label", "Find " + label);
+  button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5"/></svg>`;
+  let all = false;
+  let names = [], picked = [], chip;
+
+  function redraw() {
+    const { shown, hits, finding } = shownValues(names, picked, { limit: d.limit, all, text: box.value });
+    row.replaceChildren(...shown.map(chip));
+    if (finding && !hits) {
+      const none = document.createElement("span");
+      none.className = "muted facet-none";
+      none.textContent = `No ${label} match`;
+      row.prepend(none);
+    }
+    if (finding || !d.limit || names.length <= d.limit) return;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "chip filter-chip more";
+    more.textContent = all ? "fewer " + label : `+${names.length - d.limit} more`;
+    more.addEventListener("click", () => { all = !all; redraw(); });
+    row.append(more);
+  }
+  function show(open) {
+    box.hidden = !open;
+    box.value = "";
+    button.setAttribute("aria-expanded", String(open));
+  }
+  show(false);
+  button.addEventListener("click", (e) => {
+    e.preventDefault();   // in a <summary>: don't shut the section
+    show(box.hidden);
+    redraw();
+    if (!box.hidden) box.focus();
+  });
+  box.addEventListener("input", redraw);
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    show(false); redraw(); button.focus();
+  });
+
+  return {
+    row, box, button,
+    // `values` in chip order, `f` the facet's state, `makeChip(value)` its chip.
+    draw(values, f, makeChip) {
+      names = values; chip = makeChip;
+      picked = [...f.inc, ...f.exc].filter((v) => v !== d.unset);
+      button.hidden = !d.limit || names.length <= d.limit;
+      redraw();
+    },
+    // Reset: shut and empty the box; the next draw() shows it.
+    reset: () => show(false),
+  };
 }
 
 // ---- filter sections --------------------------------------------------

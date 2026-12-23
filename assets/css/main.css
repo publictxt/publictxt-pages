@@ -925,6 +925,35 @@ span.filter-chip { display: inline-flex; align-items: baseline; }
   color: var(--text-muted);
 }
 .filter-chip.excluded .chip-body { text-decoration: line-through; }
+/* A long facet's find button, in its heading while open, and box (facets.js chipPicker). */
+.facet-find-toggle {
+  background: none;
+  border: 0;
+  padding: 0.25rem;
+  margin: -0.25rem 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.facet-find-toggle svg { display: block; width: 0.85rem; height: 0.85rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.facet-find-toggle:hover, .facet-find-toggle[aria-expanded="true"] { color: var(--accent); }
+.facet-find-toggle[hidden], .list-facet:not([open]) .facet-find-toggle { display: none; }
+.facet-find {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 0.45rem;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.5rem;
+}
+.facet-find[hidden] { display: none; }
+.facet-find:focus { outline: none; border-color: var(--accent); }
+.facet-find::placeholder { color: var(--text-muted); }
+.facet-none { flex: 1 1 100%; font-size: 0.85rem; }
 /* "match all / any" beside a facet heading. */
 .match-toggle {
   font: inherit;

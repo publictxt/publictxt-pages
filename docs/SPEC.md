@@ -43,11 +43,12 @@ Items marked **(TBD)** are not built.
   - Sort by Date, Recency, Alphabetical, Rating, Source rating (only where there are forks). Sort by Source/Author (TBD).
   - Community filters: Source, Source rating — see Sources.
   - Filters: Collection, Category, Tag, Rating (`rating:` 1–5, minimum), and Year/month picked from the timeline.
+  - Tags past the first 20 fold behind "more"; a button by the heading opens a box that finds among all of them by part of the name.
   - Compact toggle for one-line cards.
   - Sticky pages (tagged `#sticky`, `stickyTag`) top a list under its default sort and the newest-first date sorts (Newest, Recently updated), with a pin on their cards; other sorts ignore it — oldest-first, title and rating ask a question a pin doesn't answer. Search shows the pin but doesn't sort on it.
 - Search
   - Full-text search via Pagefind.
-  - Same facets and sorts as browse lists, usable without a query. Tags past the first 20 fold behind "more", as in lists. Date ranges (TBD).
+  - Same facets and sorts as browse lists, usable without a query. Tags past the first 20 fold behind "more", with a find box, as in lists. Date ranges (TBD).
 - Breadcrumbs on all pages but home, from folder names.
 - Content licence: `[params.license]` (the site's own, e.g. CC BY-SA) — a footer link and `<link rel="license">` on every page. A mirror shows its source's instead: its own `license:`, else its follow's, else none — never the site's. A fork keeps the site's; per-page licences on own pages (a quoted note) (TBD).
 - Bookmarks

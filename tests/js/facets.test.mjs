@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  addsPages, chipFacets, describe, facetValues, hideByDefault, matches, pagefindConditions, press, ratingCounts, readFacet, toggleInclude,
+  addsPages, chipFacets, describe, facetValues, hideByDefault, matches, pagefindConditions, press, ratingCounts, readFacet, shownValues, toggleInclude,
   writeFacet,
 } from "../../assets/js/facets.js";
 import { normaliseSort, parseSort, sortLabel, pinsUnder, sortsFor, stickyFirst, SORTS } from "../../assets/js/sorts.js";
@@ -155,6 +155,26 @@ test("toggleInclude (card tags) never excludes, and lifts an exclude", () => {
   assert.ok(f.inc.has("a") && !f.exc.has("a"));
   toggleInclude(f, "a");
   assert.equal(f.inc.size + f.exc.size, 0);
+});
+
+test("shownValues: the first `limit`, or all; picked ones always, once", () => {
+  const names = ["blog", "dev/app", "Apple", "zoo"];
+  const show = (picked, opts) => shownValues(names, picked, { limit: 2, ...opts }).shown;
+  assert.deepEqual(show([]), ["blog", "dev/app"]);
+  assert.deepEqual(show(["blog", "zoo"]), ["blog", "dev/app", "zoo"]);
+  assert.deepEqual(show(["zoo"], { all: true }), names);
+  assert.deepEqual(show([], { limit: undefined }), names);
+  assert.deepEqual(show(["gone"]), ["blog", "dev/app", "gone"]);   // a value the list hasn't
+});
+
+test("shownValues: text finds past the limit, in any part, any case, # or not", () => {
+  const names = ["blog", "dev/app", "Apple", "zoo"];
+  const find = (text, picked = []) => shownValues(names, picked, { limit: 1, text });
+  assert.deepEqual(find("APP").shown, ["dev/app", "Apple"]);
+  assert.deepEqual(find(" #zo").shown, ["zoo"]);
+  assert.deepEqual(find("#").shown, ["blog"]);   // nothing to find yet
+  assert.deepEqual(find("app", ["zoo"]).shown, ["dev/app", "Apple", "zoo"]);
+  assert.deepEqual(find("nope", ["zoo"]), { shown: ["zoo"], hits: 0, finding: true });
 });
 
 test("describe: status line parts", () => {

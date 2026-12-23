@@ -11,7 +11,7 @@
 // Results come in batches of #search's data-per-page; "Show more" adds one.
 import { card, densityToggle, NO_SOURCE, ratingFilter, ratingFilterLabel, UNRATED_FILTER } from "./cards.js";
 import * as params from "@params";   // js-params.html
-import { addsPages, chipFacets, filterChip, foldHint, hideByDefault, isSet, matchToggle, pagefindConditions,
+import { addsPages, chipFacets, chipPicker, filterChip, foldHint, hideByDefault, isSet, matchToggle, pagefindConditions,
   ratingChips, ratingCounts, rememberFold, toggleInclude } from "./facets.js";
 import { dock } from "./layout.js";
 import { normaliseSort, parseSort, sortsFor } from "./sorts.js";
@@ -32,10 +32,15 @@ const el = {
   status: $("search-status"), list: $("search-list"), more: $("search-more"),
 };
 const PAGE = Math.max(1, parseInt(el.root.dataset.perPage, 10) || 20);
-// Per chip facet, search.html's filter-{key}-group / filter-{key} / filter-{key}-hint.
-const groups = Object.fromEntries(CHIPS.keys.map((k) => [k, {
-  group: $(`filter-${k}-group`), chips: $(`filter-${k}`), hint: $(`filter-${k}-hint`),
-}]));
+// Per chip facet, search.html's filter-{key}-group / filter-{key} / filter-{key}-hint,
+// with its chipPicker() in place.
+const groups = Object.fromEntries(CHIPS.defs.map((d) => {
+  const hint = $(`filter-${d.key}-hint`);
+  const picker = chipPicker(d);
+  $(`filter-${d.key}`).append(picker.box, picker.row);
+  hint.after(" ", picker.button);
+  return [d.key, { group: $(`filter-${d.key}-group`), hint, picker }];
+}));
 
 let pagefind;
 try {
@@ -99,7 +104,6 @@ const hasTimeline = monthCount(countsTree(allFilters.month)) > 1;
 const tlOpen = new Set();
 const dateLabel = () => state.month ? `${params.months[Number(state.month) - 1]} ${state.year}` : state.year;
 
-const more = new Set();   // facets showing past their `limit`
 function chip(d, name, count) {
   return filterChip(state[d.key], name, d.prefix + name, count, run);
 }
@@ -114,23 +118,7 @@ function renderFilters(facetCounts, ratingExact, sourceRatingExact) {
     const names = sortedKeys(allFilters[d.key]).filter((n) => n !== d.unset);   // copy's "none": own pages
     // A facet with a `missing` value (source) always has that one: two to offer a choice.
     g.group.hidden = names.length < (d.missing ? 2 : 1);
-    // Past a facet's `limit`, chips fold behind "more", as the lists'; picked ones stay.
-    const open = !d.limit || more.has(d.key);
-    const visible = open ? names : [...names.slice(0, d.limit),
-      ...[...f.inc, ...f.exc].filter((v) => names.indexOf(v) >= d.limit)];
-    const chips = visible.map((n) => chip(d, n, (facetCounts[d.key] || {})[n] ?? 0));
-    if (d.limit && names.length > d.limit) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip filter-chip more";
-      b.textContent = open ? "fewer " + d.label.toLowerCase() : `+${names.length - d.limit} more`;
-      b.addEventListener("click", () => {
-        if (open) more.delete(d.key); else more.add(d.key);
-        renderFilters(facetCounts, ratingExact, sourceRatingExact);
-      });
-      chips.push(b);
-    }
-    g.chips.replaceChildren(...chips);
+    g.picker.draw(names, f, (n) => chip(d, n, (facetCounts[d.key] || {})[n] ?? 0));
     g.hint.replaceChildren(...foldHint(f.inc.size + f.exc.size, matchToggle(f, run)));
   }
   const ratings = Object.keys(allFilters.rating || {}).filter((r) => r !== UNRATED_FILTER).sort((a, b) => b - a);
@@ -264,7 +252,7 @@ const typed = () => { clearTimeout(timer); state.q = el.q.value; run(); };
 el.q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(typed, TYPING_MS); });
 el.q.addEventListener("keydown", (e) => { if (e.key === "Enter") typed(); });
 el.sort.addEventListener("change", () => { state.sort = el.sort.value; run(); });
-el.clear.addEventListener("click", () => { state.q = ""; Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.rating = ""; state.sourceRating = ""; state.sort = null; el.q.value = ""; run(); el.q.focus(); });
+el.clear.addEventListener("click", () => { state.q = ""; Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.rating = ""; state.sourceRating = ""; state.sort = null; el.q.value = ""; for (const g of Object.values(groups)) g.picker.reset(); run(); el.q.focus(); });
 el.more.addEventListener("click", showMore);
 el.sort.closest(".results-tools").append(densityToggle(el.list));
 window.addEventListener("popstate", () => { readURL(); el.q.value = state.q; run(); });

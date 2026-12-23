@@ -18,7 +18,7 @@
 // the list when narrow (layout.js). Sort, page size and the density toggle sit with the count.
 import { card, densityToggle, ratingFilter, ratingFilterLabel, sourceRatingPasses, UNRATED_FILTER } from "./cards.js";
 import * as params from "@params";   // js-params.html
-import { addsPages, chipFacets, facetValues, filterChip, foldHint, hideByDefault, isSet, matches, matchToggle, ratingChips, ratingCounts,
+import { addsPages, chipFacets, chipPicker, facetValues, filterChip, foldHint, hideByDefault, isSet, matches, matchToggle, ratingChips, ratingCounts,
   rememberFold, toggleInclude } from "./facets.js";
 import { dock } from "./layout.js";
 import { pageHolding, pageSizes, readPageSize, writePageSize } from "./page-size.js";
@@ -90,8 +90,8 @@ async function mount(root) {
   const defaults = defaultChips();
 
   // ---- state <-> URL --------------------------------------------------
-  // Chip facets by key (CHIPS.read); `more`: keys showing past their limit.
-  const state = { sort: defaultSort, ...defaultChips(), year: "", month: "", rating: "", sourceRating: "", page: 1, more: new Set() };
+  // Chip facets by key (CHIPS.read).
+  const state = { sort: defaultSort, ...defaultChips(), year: "", month: "", rating: "", sourceRating: "", page: 1 };
   function readURL() {
     if (compact) return;
     const p = new URLSearchParams(location.search);
@@ -219,13 +219,16 @@ async function mount(root) {
   const hasTimeline = !compact && monthCount(fullTree) > 1;
   const tlOpen = new Set();
 
+  // Kept across renders: whether each shows all its chips, and its find box.
+  const pickers = Object.fromEntries(CHIPS.defs.map((d) => [d.key, chipPicker(d)]));
   function chip(d, name, n) {
     return filterChip(state[d.key], name, d.prefix + name, n, () => { state.page = 1; render(true); });
   }
 
   // A filter section, shut or open on its own (facets.js). `f`: a facets.js
-  // facet, for its match toggle; `picked`: values picked, shown while shut.
-  function facetRow(key, label, chips, f, picked) {
+  // facet, for its match toggle; `picked`: values picked, shown while shut;
+  // `content`: the body, chips and all.
+  function facetRow(key, label, content, f, picked, button) {
     const row = document.createElement("details");
     row.className = "list-facet";
     rememberFold(row, key);
@@ -234,12 +237,16 @@ async function mount(root) {
     lab.className = "facet-label";
     lab.append(label);
     for (const x of foldHint(picked, f && matchToggle(f, () => { state.page = 1; render(true); }))) lab.append(" ", x);
+    if (button) lab.append(" ", button);
     summary.append(lab);
+    row.append(summary, ...content);
+    return row;
+  }
+  function chipRow(chips) {
     const wrap = document.createElement("div");
     wrap.className = "chip-row";
     wrap.append(...chips);
-    row.append(summary, wrap);
-    return row;
+    return [wrap];
   }
 
   // forRating / forSourceRating / forFacet(key): `filtered` minus that filter,
@@ -256,7 +263,9 @@ async function mount(root) {
       clear.className = "btn-ghost list-reset";
       clear.textContent = "Reset";
       clear.addEventListener("click", () => {
-        Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.rating = ""; state.sourceRating = ""; state.page = 1; render(true);
+        Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.rating = ""; state.sourceRating = ""; state.page = 1;
+        for (const p of Object.values(pickers)) p.reset();
+        render(true);
       });
       row.append(clear);
       (hasFilters ? body : communityBody).append(row);
@@ -267,34 +276,18 @@ async function mount(root) {
       for (const it of forRating) { const k = it.rating ? String(it.rating) : UNRATED_FILTER; exact[k] = (exact[k] || 0) + 1; }
       const values = [...ratings.map(String), ...(hasUnrated ? [UNRATED_FILTER] : [])];
       const chips = ratingChips(values, ratingCounts(exact), state.rating, (v) => { state.rating = v; state.page = 1; render(true); });
-      body.append(facetRow("rating", "Rating", chips, null, state.rating ? 1 : 0));
+      body.append(facetRow("rating", "Rating", chipRow(chips), null, state.rating ? 1 : 0));
     }
 
-    // Past a facet's `limit`, chips fold behind "more"; selected ones stay,
-    // and show even where the facet wouldn't — a default filter, say.
+    // Selected chips show even where the facet wouldn't — a default filter, say.
     for (const d of CHIPS.defs) {
       const values = chipValues[d.key];
       const f = state[d.key];
       if (!values.length && !isSet(f)) continue;
       const c = new Map(counts(forFacet(d.key), d.key));
-      const open = !d.limit || state.more.has(d.key);
-      const visible = open ? values : values.slice(0, d.limit);
-      const chips = visible.map(([n]) => chip(d, n, c.get(n) || 0));
-      for (const v of [...f.inc, ...f.exc]) {
-        if (!visible.some(([n]) => n === v)) chips.push(chip(d, v, c.get(v) || 0));
-      }
-      if (d.limit && values.length > d.limit) {
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "chip filter-chip more";
-        more.textContent = open ? "fewer " + d.label.toLowerCase() : `+${values.length - d.limit} more`;
-        more.addEventListener("click", () => {
-          if (open) state.more.delete(d.key); else state.more.add(d.key);
-          render(false);
-        });
-        chips.push(more);
-      }
-      (COMMUNITY.includes(d) ? communityBody : body).append(facetRow(d.key, d.label, chips, f, f.inc.size + f.exc.size));
+      const p = pickers[d.key];
+      p.draw(values.map(([n]) => n), f, (n) => chip(d, n, c.get(n) || 0));
+      (COMMUNITY.includes(d) ? communityBody : body).append(facetRow(d.key, d.label, [p.box, p.row], f, f.inc.size + f.exc.size, p.button));
     }
 
     if (hasSourceRatings) {
@@ -306,7 +299,7 @@ async function mount(root) {
       }
       const values = [...sourceRatings.map(String), ...(hasUnratedSource ? [UNRATED_FILTER] : [])];
       const chips = ratingChips(values, ratingCounts(exact), state.sourceRating, (v) => { state.sourceRating = v; state.page = 1; render(true); });
-      communityBody.append(facetRow("source-rating", "Source rating", chips, null, state.sourceRating ? 1 : 0));
+      communityBody.append(facetRow("source-rating", "Source rating", chipRow(chips), null, state.sourceRating ? 1 : 0));
     }
   }
 
