@@ -143,7 +143,7 @@ assets/js/sorts.js        the sort vocabulary, ?sort= spellings; stickyFirst()
 assets/js/cards.js        the one card renderer (a sticky card's pin); density toggle
 assets/js/page-size.js    lists' page size: the reader's remembered pick, its choices
 assets/js/facets.js       chip facets from config; include, exclude, match any/all; ratings among them
-                          chips; a long facet's "more" and find box; the lists' Name filter; remembered section folds — shared by lists and search
+                          chips; a long facet's "more" and find box; the lists' Name filter; Reset; remembered section folds — shared by lists and search
 assets/js/list.js         browse list: state<->URL, facets, paging
 assets/js/timeline.js     the timeline: pages by year/month; picks the date filter, or archive links + titles
 assets/js/page-timeline.js  a page's archive timeline, the page marked; collection chips when shared

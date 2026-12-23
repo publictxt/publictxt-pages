@@ -403,7 +403,6 @@ a:hover { text-decoration: underline; }
   flex-direction: column;
   gap: 0.6rem;
 }
-.list-controls-head { display: flex; justify-content: flex-end; }
 .facet-label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -467,7 +466,9 @@ a:hover { text-decoration: underline; }
   text-align: center;
 }
 .list-facet[open] .facet-badge { display: none; }
-.list-reset { padding: 0.25rem 0.7rem; font-size: 0.8rem; }
+/* On the Filters title line; the negative margin keeps the line's height as it comes and goes. */
+.fold > summary .list-reset { margin: -0.4rem 0 -0.4rem auto; padding: 0.15rem 0.6rem; font-size: 0.75rem; }
+.list-reset[hidden] { display: none; }
 .list-status { margin: 0; font-size: 1.15rem; font-weight: 700; }
 .filter-chip.more { border-style: dashed; color: var(--text-muted); }
 /* Filters, then the timeline (list.js): one block, docked together. */

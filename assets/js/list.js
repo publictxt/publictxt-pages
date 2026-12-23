@@ -19,7 +19,7 @@
 import { card, densityToggle } from "./cards.js";
 import * as params from "@params";   // js-params.html
 import { addsPages, byChipOrder, chipFacets, chipPicker, facetValues, filterChip, foldHint, hideByDefault, isSet, matches, matchesName, matchToggle,
-  nameFilter, rememberFold, toggleInclude, valueName } from "./facets.js";
+  nameFilter, rememberFold, resetButton, toggleInclude, valueName } from "./facets.js";
 import { dock } from "./layout.js";
 import { pageHolding, pageSizes, readPageSize, writePageSize } from "./page-size.js";
 import { siteIndex, scope } from "./site-index.js";
@@ -131,6 +131,14 @@ async function mount(root) {
   controls.className = "list-controls fold";
   controls.open = true;
   controls.innerHTML = `<summary><span class="side-heading">Filters</span></summary>`;
+  // On the title line, shown off the defaults. Clears every filter — Community's
+  // and the date too — but not the sort.
+  const reset = resetButton(() => {
+    Object.assign(state, defaultChips()); state.name = ""; nameBox.set(""); state.year = ""; state.month = ""; state.page = 1;
+    for (const p of Object.values(pickers)) p.reset();
+    render(true);
+  });
+  controls.querySelector("summary").append(reset);
   const body = document.createElement("div");
   body.className = "list-controls-body";
   // Outside `body`, so typing keeps focus. Replaces the history entry: Back
@@ -241,23 +249,7 @@ async function mount(root) {
   function renderControls(forFacet) {
     body.replaceChildren();
     communityBody.replaceChildren();
-    // Filters only; sort isn't in this box. Reset clears both blocks; it sits in the first shown.
-    if (filtering()) {
-      const row = document.createElement("div");
-      row.className = "list-controls-head";
-      const clear = document.createElement("button");
-      clear.type = "button";
-      clear.className = "btn-ghost list-reset";
-      clear.textContent = "Reset";
-      clear.addEventListener("click", () => {
-        Object.assign(state, defaultChips()); state.name = ""; nameBox.set(""); state.year = ""; state.month = ""; state.page = 1;
-        for (const p of Object.values(pickers)) p.reset();
-        render(true);
-      });
-      row.append(clear);
-      (hasFilters ? body : communityBody).append(row);
-    }
-
+    reset.hidden = !filtering();
     // Selected chips show even where the facet wouldn't — a default filter, say.
     for (const d of CHIPS.defs) {
       const values = chipValues[d.key];

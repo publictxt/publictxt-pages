@@ -68,6 +68,8 @@ in your browser for lists and search; not part of the URL.
 - **Name** box, at the top: type part of a page's title or file name, in any case; with
   several words, all must match (`2026 hugo`). A card shows its file name when the title
   alone doesn't match. Folders don't count. Esc clears it. Lists only, not search.
+- **Reset**, on the *Filters* title line once a filter is set: back to the list's own filters,
+  keeping the sort.
 - Each filter group folds; a folded group shows how many values are picked. Folds are
   remembered across lists and search.
 
@@ -151,6 +153,8 @@ The **Search** page: full text over every page and section intro, with:
 - Collection, Category, Tag and Rating filters — usable with no query, to browse
 - Year and month from the timeline
 - The same sorts as browse lists
+- **Reset** on the *Filters* title line clears the filters and date, keeping your search text
+  and sort; **Clear all**, beside the search box, clears those too
 
 *Show more* loads further results, a batch at a time ([`pagerSize`](configuration.md#browse-lists)). Search runs in the browser ([Pagefind](https://pagefind.app));
 nothing is sent to a server.

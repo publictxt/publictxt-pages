@@ -357,6 +357,18 @@ export function rememberFold(details, key) {
   });
 }
 
+// Reset, for the Filters box's title line (lists and search). The caller shows
+// it while a filter is off its default; `onReset` clears them all.
+export function resetButton(onReset) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn-ghost list-reset";
+  b.textContent = "Reset";
+  b.hidden = true;
+  b.addEventListener("click", (e) => { e.preventDefault(); onReset(); });   // in a <summary>: don't shut the box
+  return b;
+}
+
 // What goes after a section's label: a badge of how many values are picked
 // (main.css shows it only while shut), then the match toggle. In a <summary>,
 // a button's click would also shut the section, so the toggle's doesn't.

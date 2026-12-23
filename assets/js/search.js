@@ -10,7 +10,7 @@
 import { card, densityToggle } from "./cards.js";
 import * as params from "@params";   // js-params.html
 import { addsPages, byChipOrder, chipFacets, chipPicker, filterChip, foldHint, hideByDefault, isSet, matchToggle, pagefindConditions,
-  rememberFold, toggleInclude, valueName } from "./facets.js";
+  rememberFold, resetButton, toggleInclude, valueName } from "./facets.js";
 import { dock } from "./layout.js";
 import { normaliseSort, parseSort, sortsFor } from "./sorts.js";
 import { countsTree, monthCount, monthFilter, renderTimeline } from "./timeline.js";
@@ -38,6 +38,15 @@ const groups = Object.fromEntries(CHIPS.defs.map((d) => {
   hint.after(" ", picker.button);
   return [d.key, { group: $(`filter-${d.key}-group`), hint, picker }];
 }));
+
+// As the lists': every filter, Community's and the date too, but not the query
+// or the sort — "Clear all" takes those as well.
+function resetFilters() {
+  Object.assign(state, defaultChips()); state.year = ""; state.month = "";
+  for (const g of Object.values(groups)) g.picker.reset();
+}
+const reset = resetButton(() => { resetFilters(); run(); });
+el.filters.querySelector("summary").append(reset);
 
 let pagefind;
 try {
@@ -105,6 +114,7 @@ function chip(d, name, count) {
 // facetCounts: chip facet counts, per addsPages(). A chip facet the index
 // lacks hides — categories when disabled — or has too few values of (`atLeast`).
 function renderFilters(facetCounts) {
+  reset.hidden = !filtering();
   for (const d of CHIPS.defs) {
     const g = groups[d.key];
     const f = state[d.key];
@@ -218,7 +228,7 @@ const typed = () => { clearTimeout(timer); state.q = el.q.value; run(); };
 el.q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(typed, TYPING_MS); });
 el.q.addEventListener("keydown", (e) => { if (e.key === "Enter") typed(); });
 el.sort.addEventListener("change", () => { state.sort = el.sort.value; run(); });
-el.clear.addEventListener("click", () => { state.q = ""; Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.sort = null; el.q.value = ""; for (const g of Object.values(groups)) g.picker.reset(); run(); el.q.focus(); });
+el.clear.addEventListener("click", () => { clearTimeout(timer); state.q = ""; resetFilters(); state.sort = null; el.q.value = ""; run(); el.q.focus(); });
 el.more.addEventListener("click", showMore);
 el.sort.closest(".results-tools").append(densityToggle(el.list));
 window.addEventListener("popstate", () => { readURL(); el.q.value = state.q; run(); });
