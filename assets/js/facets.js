@@ -300,6 +300,41 @@ export function chipPicker(d) {
   };
 }
 
+// ---- name ---------------------------------------------------------------
+// Lists only (Pagefind filters match whole values). Is each word of `text` part
+// of the page's title or file name, in any case and order? NFC: a name from
+// macOS can spell é as two characters.
+export function matchesName(item, text) {
+  const fold = (s) => s.normalize("NFC").toLowerCase();
+  const name = fold(`${item.title || ""}\n${item.file || ""}`);
+  return fold(text).split(/\s+/).filter(Boolean).every((w) => name.includes(w));
+}
+
+// The Name filter's text box. `onChange(text)` once typing pauses, and at once
+// when Esc clears it. set(text) fills it without onChange.
+const NAME_TYPING_MS = 150;
+export function nameFilter(onChange) {
+  const box = document.createElement("input");
+  box.type = "search";
+  box.className = "facet-find name-filter";
+  box.placeholder = "Name contains…";
+  box.title = "Part of a title or file name";
+  box.autocomplete = "off";
+  box.setAttribute("aria-label", "Filter by title or file name");
+  let timer;
+  const set = (text) => { clearTimeout(timer); box.value = text; };
+  box.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => onChange(box.value.trim()), NAME_TYPING_MS);
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !box.value) return;
+    e.preventDefault();
+    set(""); onChange("");
+  });
+  return { box, set };
+}
+
 // ---- filter sections --------------------------------------------------
 // Each filter section (rating, tag, …) is a <details> the reader can shut,
 // remembered per browser for lists and search alike. Storage can throw or be

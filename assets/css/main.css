@@ -352,6 +352,8 @@ a:hover { text-decoration: underline; }
 .chip-source { border-style: dashed; }
 .page-card-source { font-size: 0.8rem; }
 .dense .page-card-source { display: none; }
+/* Its file name, when the Name filter matched that; compact cards too. */
+.page-card-file { display: block; font-size: 0.8rem; overflow-wrap: anywhere; }
 .page-card-collections {
   display: flex;
   flex-wrap: wrap;
@@ -953,6 +955,8 @@ span.filter-chip { display: inline-flex; align-items: baseline; }
 .facet-find[hidden] { display: none; }
 .facet-find:focus { outline: none; border-color: var(--accent); }
 .facet-find::placeholder { color: var(--text-muted); }
+/* The Name filter (facets.js nameFilter), first in the Filters box. */
+.name-filter { margin-bottom: 0.75rem; }
 .facet-none { flex: 1 1 100%; font-size: 0.85rem; }
 /* "match all / any" beside a facet heading. */
 .match-toggle {
