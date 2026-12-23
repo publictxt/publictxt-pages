@@ -1,11 +1,11 @@
 // facets.js and sorts.js: the URL spelling shared links depend on, chip
-// presses, lists (matches) agreeing with search (pagefindConditions), rating counts.
+// presses, lists (matches) agreeing with search (pagefindConditions), ratings.
 // Run: node --test "tests/js/*.test.mjs"   (Node 22+, which reads these .js files as ES
 // modules without a package.json; no packages)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  addsPages, byChipOrder, chipFacets, describe, facetValues, hideByDefault, matches, pagefindConditions, press, ratingCounts, readFacet, shownValues, toggleInclude,
+  addsPages, byChipOrder, chipFacets, describe, facetValues, hideByDefault, matches, pagefindConditions, press, readFacet, shownValues, toggleInclude,
   writeFacet,
 } from "../../assets/js/facets.js";
 import { normaliseSort, parseSort, sortLabel, pinsUnder, sortsFor, stickyFirst, SORTS } from "../../assets/js/sorts.js";
@@ -270,12 +270,6 @@ test("ratings: chips in the sort's order; the status line names them", () => {
   const counts = [["1", 9], ["unrated", 50], ["5", 1], ["3", 2], ["4", 7]];
   assert.deepEqual(counts.sort(byChipOrder(RATINGS.defs[0])).map(([v]) => v), ["5", "4", "3", "unrated", "1"]);
   assert.deepEqual(RATINGS.describe(RATINGS.read(qs("rating=5&rating=unrated&source-rating=4"))), ["★5 or Unrated", "source ★4"]);
-});
-
-test("rating chips count that rating or better; unrated stays exact", () => {
-  const c = ratingCounts({ 5: 2, 3: 1, unrated: 4 });
-  assert.deepEqual(c, { 1: 3, 2: 3, 3: 3, 4: 2, 5: 2, unrated: 4 });   // ★4+ counts the 5s
-  assert.equal(ratingCounts({}).unrated, 0);
 });
 
 test("stickyFirst: sticky pages first, each part's order kept (sticky-first.html)", () => {

@@ -8,11 +8,15 @@
   js-params.html. Returns a slice of dicts {key, label, states, match}; expects
   nothing.
 
-  Then, always and last, `source` — the repo a page's text came from
+  Not configured, always there: `rating`, first, and `source-rating` (a fork's
+  or a mirror's source's), last, in the Community block. Include only, any of
+  the picked: a page has one rating. {unset} as copy's, below.
+
+  Also `source` — the repo a page's text came from
   (fork-source.html) — not configured: {group: "community"} puts it in the
   Community block, apart from Filters, {missing} is the value of this repo's own pages
   (own-source.html), which carry none. It hides itself on a site with no forks.
-  After it `copy`, in the same block: how a page with a source came —
+  After it, `copy`, in the same block: how a page with a source came —
   "forked" (this author's version) or "mirrored" (the source's page as written
   there). This repo's own pages have no value, so no `missing`; Pagefind
   still needs one on every page (pagefind-keys.html), so they carry {unset},
@@ -25,7 +29,7 @@
   (dict "key" "collection" "label" "Collection")
   (dict "key" "category" "label" "Category")
   (dict "key" "tag" "label" "Tags")) }}
-{{ $out := slice }}
+{{ $out := slice (dict "key" "rating" "label" "Rating" "states" (slice "include") "match" (slice "any")) }}
 {{ $seen := slice }}
 {{ range $cfg }}
   {{ $key := string .key }}
@@ -50,4 +54,5 @@
 {{ $out = $out | append (dict "key" "source" "label" "Source" "states" $allStates "match" (slice "any")
   "group" "community" "missing" (partial "own-source.html" .)) }}
 {{ $out = $out | append (dict "key" "copy" "label" "Copy" "states" $allStates "match" (slice "any") "group" "community" "unset" "none") }}
+{{ $out = $out | append (dict "key" "source-rating" "label" "Source rating" "states" (slice "include") "match" (slice "any") "group" "community" "unset" "none") }}
 {{ return $out }}

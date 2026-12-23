@@ -7,8 +7,6 @@
 // without it means whatever the config's default is now. Likewise a list's
 // default filter (`filter:`, chipFacets().write).
 
-import { ratingFilterLabel, UNRATED_FILTER } from "./cards.js";
-
 export const STATES = ["include", "exclude"];
 export const MODES = ["all", "any"];
 
@@ -341,38 +339,4 @@ export function foldHint(picked, toggle) {
     out.push(toggle);
   }
   return out;
-}
-
-// ---- rating -------------------------------------------------------------
-// {"5": n, "4": n, "unrated": n} exact counts -> the same keys counting that
-// rating or better, as a `?rating=` minimum filters. Unrated stays exact.
-export function ratingCounts(exact) {
-  const out = {};
-  for (const r of ["1", "2", "3", "4", "5"]) {
-    out[r] = Object.entries(exact).reduce((sum, [k, c]) => sum + (k !== UNRATED_FILTER && Number(k) >= Number(r) ? c : 0), 0);
-  }
-  out[UNRATED_FILTER] = exact[UNRATED_FILTER] || 0;
-  return out;
-}
-
-// Rating chips, one at a time: `values` the ratings to offer ("5"…"1",
-// "unrated"), `counts` per ratingCounts(), `current` the ?rating= value.
-// Pressing the set chip clears it. `onPick(value)` then.
-export function ratingChips(values, counts, current, onPick) {
-  return values.map((v) => {
-    const on = v === current;
-    const label = ratingFilterLabel(v);
-    const count = counts[v] || 0;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip filter-chip" + (on ? " active" : "") + (count === 0 && !on ? " empty" : "");
-    b.setAttribute("aria-pressed", String(on));
-    b.title = on ? "Click to clear" : "Click to show " + label;
-    const n = document.createElement("span");
-    n.className = "count";
-    n.textContent = count;
-    b.append(label, n);
-    b.addEventListener("click", () => onPick(on ? "" : v));
-    return b;
-  });
 }

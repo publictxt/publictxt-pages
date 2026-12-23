@@ -1,6 +1,6 @@
 // Browse lists: each `[data-list]` swaps Hugo's fallback <ul> for sortable,
 // filterable, paged cards from the site index. State lives in the URL:
-// ?tag=&category=&collection=&source=&source-rating=&year=&month=&rating=&sort=&page= (`q` is search's);
+// ?rating=&tag=&category=&collection=&source=&source-rating=&year=&month=&sort=&page= (`q` is search's);
 // tag, category, collection and source also take -not / -match (facets.js); month
 // only with year (timeline.js).
 //
@@ -16,10 +16,10 @@
 // Filters, Community (where pages came from), then the timeline, go in the page's `[data-list-controls]` right
 // column (section.html, term.html), claimed by the first full list, or above
 // the list when narrow (layout.js). Sort, page size and the density toggle sit with the count.
-import { card, densityToggle, ratingFilter, ratingFilterLabel, sourceRatingPasses, UNRATED_FILTER } from "./cards.js";
+import { card, densityToggle } from "./cards.js";
 import * as params from "@params";   // js-params.html
-import { addsPages, chipFacets, chipPicker, facetValues, filterChip, foldHint, hideByDefault, isSet, matches, matchToggle, ratingChips, ratingCounts,
-  rememberFold, toggleInclude } from "./facets.js";
+import { addsPages, byChipOrder, chipFacets, chipPicker, facetValues, filterChip, foldHint, hideByDefault, isSet, matches, matchToggle,
+  rememberFold, toggleInclude, valueName } from "./facets.js";
 import { dock } from "./layout.js";
 import { pageHolding, pageSizes, readPageSize, writePageSize } from "./page-size.js";
 import { siteIndex, scope } from "./site-index.js";
@@ -29,10 +29,9 @@ import { monthCount, monthFilter, monthOf, renderTimeline, timeline } from "./ti
 const CHIPS = chipFacets(params.chipFacets);
 
 // Each chip facet's values per page and chip order, per facets.js (CHIPS).
-// Rating is a minimum and the date the timeline's, both handled in render().
+// The date is the timeline's, handled in render().
 // Disabled categories leave no data, so the facet hides itself.
-const byCount = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]);
-const FACETS = Object.fromEntries(CHIPS.defs.map((d) => [d.key, { values: (it) => facetValues(d, it), order: byCount }]));
+const FACETS = Object.fromEntries(CHIPS.defs.map((d) => [d.key, { values: (it) => facetValues(d, it), order: byChipOrder(d) }]));
 
 // Facets with {group: "community"} (chip-facets.html) — where pages came from —
 // get a block of their own, after Filters; search.html has the same.
@@ -91,7 +90,7 @@ async function mount(root) {
 
   // ---- state <-> URL --------------------------------------------------
   // Chip facets by key (CHIPS.read).
-  const state = { sort: defaultSort, ...defaultChips(), year: "", month: "", rating: "", sourceRating: "", page: 1 };
+  const state = { sort: defaultSort, ...defaultChips(), year: "", month: "", page: 1 };
   function readURL() {
     if (compact) return;
     const p = new URLSearchParams(location.search);
@@ -102,8 +101,6 @@ async function mount(root) {
     // show it or clear it.
     state.year = hasTimeline ? p.get("year") || "" : "";
     state.month = monthFilter(p.get("month"), state.year);
-    state.rating = ratingFilter(p.get("rating"));
-    state.sourceRating = hasSourceRatings ? ratingFilter(p.get("source-rating")) : "";
     state.page = Math.max(1, parseInt(p.get("page"), 10) || 1);
   }
   function url(overrides = {}) {
@@ -113,8 +110,6 @@ async function mount(root) {
     CHIPS.write(p, s, defaults);
     if (s.year) p.set("year", s.year);
     if (s.month) p.set("month", s.month);
-    if (s.rating) p.set("rating", s.rating);
-    if (s.sourceRating) p.set("source-rating", s.sourceRating);
     if (s.page > 1) p.set("page", String(s.page));
     const qs = p.toString();
     return location.pathname + (qs ? "?" + qs : "");
@@ -194,25 +189,16 @@ async function mount(root) {
   // tag). A missing value counts as no value, so a lone category shows unless
   // every page has it. A `shared` facet (collections) shows when there are two
   // or more values — shared ones too, as membership is worth seeing — less a
-  // list's own.
+  // list's own. Ratings (`atLeast`) need two values.
   const own = (d) => root.dataset.scopeKind === d.key ? root.dataset.scopeValue : null;
   const chipValues = Object.fromEntries(CHIPS.defs.map((d) => {
     const all = counts(items, d.key);
     const shown = d.shared ? (all.length > 1 ? all : []) : all.filter(([, n]) => n < items.length);
-    return [d.key, shown.filter(([n]) => n !== own(d))];
+    return [d.key, shown.length < (d.atLeast ?? 1) ? [] : shown.filter(([n]) => n !== own(d))];
   }));
-  // Shows when ratings vary, unrated counting as a value ("★1+" = rated at all).
-  const ratings = [...new Set(items.map((it) => it.rating).filter(Boolean))].sort((a, b) => b - a);
-  const hasUnrated = items.some((it) => !it.rating);
-  const hasRatings = ratings.length > 1 || (ratings.length === 1 && hasUnrated);
   const offers = (d) => chipValues[d.key].length || isSet(defaults[d.key]);
-  const hasFilters = hasRatings || CHIPS.defs.some((d) => !COMMUNITY.includes(d) && offers(d));
-  // Source rating, among forks only: shows when their sources' ratings vary, as Rating does.
-  const forks = items.filter((it) => it.source);
-  const sourceRatings = [...new Set(forks.map((it) => it.sourceRating).filter(Boolean))].sort((a, b) => b - a);
-  const hasUnratedSource = forks.some((it) => !it.sourceRating);
-  const hasSourceRatings = sourceRatings.length > 1 || (sourceRatings.length === 1 && hasUnratedSource);
-  const hasCommunity = hasSourceRatings || COMMUNITY.some(offers);
+  const hasFilters = CHIPS.defs.some((d) => !COMMUNITY.includes(d) && offers(d));
+  const hasCommunity = COMMUNITY.some(offers);
   // Nothing to pick in a single month. The newest year open to start,
   // or the ones the URL picked (readURL, below).
   const fullTree = timeline(items);
@@ -222,7 +208,7 @@ async function mount(root) {
   // Kept across renders: whether each shows all its chips, and its find box.
   const pickers = Object.fromEntries(CHIPS.defs.map((d) => [d.key, chipPicker(d)]));
   function chip(d, name, n) {
-    return filterChip(state[d.key], name, d.prefix + name, n, () => { state.page = 1; render(true); });
+    return filterChip(state[d.key], name, valueName(d, name), n, () => { state.page = 1; render(true); });
   }
 
   // A filter section, shut or open on its own (facets.js). `f`: a facets.js
@@ -242,16 +228,9 @@ async function mount(root) {
     row.append(summary, ...content);
     return row;
   }
-  function chipRow(chips) {
-    const wrap = document.createElement("div");
-    wrap.className = "chip-row";
-    wrap.append(...chips);
-    return [wrap];
-  }
-
-  // forRating / forSourceRating / forFacet(key): `filtered` minus that filter,
-  // so options count what picking them gives.
-  function renderControls(filtered, forRating, forFacet, forSourceRating) {
+  // forFacet(key): `filtered` minus that filter, so options count what picking
+  // them gives.
+  function renderControls(forFacet) {
     body.replaceChildren();
     communityBody.replaceChildren();
     // Filters only; sort isn't in this box. Reset clears both blocks; it sits in the first shown.
@@ -263,20 +242,12 @@ async function mount(root) {
       clear.className = "btn-ghost list-reset";
       clear.textContent = "Reset";
       clear.addEventListener("click", () => {
-        Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.rating = ""; state.sourceRating = ""; state.page = 1;
+        Object.assign(state, defaultChips()); state.year = ""; state.month = ""; state.page = 1;
         for (const p of Object.values(pickers)) p.reset();
         render(true);
       });
       row.append(clear);
       (hasFilters ? body : communityBody).append(row);
-    }
-
-    if (hasRatings) {
-      const exact = {};
-      for (const it of forRating) { const k = it.rating ? String(it.rating) : UNRATED_FILTER; exact[k] = (exact[k] || 0) + 1; }
-      const values = [...ratings.map(String), ...(hasUnrated ? [UNRATED_FILTER] : [])];
-      const chips = ratingChips(values, ratingCounts(exact), state.rating, (v) => { state.rating = v; state.page = 1; render(true); });
-      body.append(facetRow("rating", "Rating", chipRow(chips), null, state.rating ? 1 : 0));
     }
 
     // Selected chips show even where the facet wouldn't — a default filter, say.
@@ -288,18 +259,6 @@ async function mount(root) {
       const p = pickers[d.key];
       p.draw(values.map(([n]) => n), f, (n) => chip(d, n, c.get(n) || 0));
       (COMMUNITY.includes(d) ? communityBody : body).append(facetRow(d.key, d.label, [p.box, p.row], f, f.inc.size + f.exc.size, p.button));
-    }
-
-    if (hasSourceRatings) {
-      const exact = {};
-      for (const it of forSourceRating) {
-        if (!it.source) continue;
-        const k = it.sourceRating ? String(it.sourceRating) : UNRATED_FILTER;
-        exact[k] = (exact[k] || 0) + 1;
-      }
-      const values = [...sourceRatings.map(String), ...(hasUnratedSource ? [UNRATED_FILTER] : [])];
-      const chips = ratingChips(values, ratingCounts(exact), state.sourceRating, (v) => { state.sourceRating = v; state.page = 1; render(true); });
-      communityBody.append(facetRow("source-rating", "Source rating", chipRow(chips), null, state.sourceRating ? 1 : 0));
     }
   }
 
@@ -342,7 +301,7 @@ async function mount(root) {
   }
 
   // Off the list's defaults: what Reset undoes.
-  const filtering = () => Boolean(!CHIPS.same(state, defaults) || state.year || state.rating || state.sourceRating);
+  const filtering = () => Boolean(!CHIPS.same(state, defaults) || state.year);
   const dateLabel = () => state.month ? `${params.months[Number(state.month) - 1]} ${state.year}` : state.year;
 
   // The other filters narrow it; its own pick shows as pressed, not as a cut.
@@ -366,9 +325,6 @@ async function mount(root) {
     ...Object.fromEntries(CHIPS.keys.map((k) => [k, (it, own) => matches(state[k], FACETS[k].values(it), own)])),
     // Month rides on year, so the timeline counts without both.
     year: (it) => (!state.year || it.year === state.year) && (!state.month || monthOf(it) === state.month),
-    rating: (it) => !state.rating
-      || (state.rating === UNRATED_FILTER ? !it.rating : (it.rating || 0) >= Number(state.rating)),
-    sourceRating: (it) => sourceRatingPasses(it, state.sourceRating),
   };
   // Passes every test but `skip`'s; a skipped facet keeps its excludes.
   const passes = (it, skip) => Object.entries(tests).every(([k, test]) =>
@@ -391,13 +347,11 @@ async function mount(root) {
     sortSelect.value = state.sort;
 
     const forFacet = (k) => addsPages(state[k]) ? items.filter((it) => passes(it, k)) : filtered;
-    renderControls(filtered, items.filter((it) => passes(it, "rating")), forFacet, items.filter((it) => passes(it, "sourceRating")));
+    renderControls(forFacet);
     if (hasTimeline) drawTimeline(items.filter((it) => passes(it, "year")));
     renderPager(total);
     const n = filtered.length;
-    const what = [...CHIPS.describe(state), dateLabel(),
-      state.rating && ratingFilterLabel(state.rating),
-      state.sourceRating && "source " + ratingFilterLabel(state.sourceRating)].filter(Boolean).join(" · ");
+    const what = [...CHIPS.describe(state), dateLabel()].filter(Boolean).join(" · ");
     const extra = [what, total > 1 && `page ${state.page} of ${total}`].filter(Boolean).join(" · ");
     const detail = document.createElement("span");
     detail.className = "muted";
@@ -420,7 +374,7 @@ async function mount(root) {
   if (hasTimeline) side.append(tl);
   if (side.childElementCount) dock(side, slot, root, (narrow) => {
     controls.open = !narrow || filtering();
-    community.open = !narrow || Boolean(state.sourceRating) || COMMUNITY.some((d) => isSet(state[d.key]));
+    community.open = !narrow || COMMUNITY.some((d) => isSet(state[d.key]));
     tl.open = !narrow || Boolean(state.year);
   });
   else if (slot) slot.hidden = true;

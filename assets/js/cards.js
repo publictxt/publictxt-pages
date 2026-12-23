@@ -27,27 +27,6 @@ export function ratingHTML(item) {
   return r ? ` <span class="rating" role="img" aria-label="Rated ${r} of 5">${"★".repeat(r)}${"☆".repeat(5 - r)}</span>` : "";
 }
 
-// `?rating=`: "1"–"5" = that or better, "unrated", else no filter.
-export const UNRATED_FILTER = "unrated";
-export function ratingFilter(v) {
-  return /^[1-5]$/.test(v || "") || v === UNRATED_FILTER ? v : "";
-}
-
-// `?source-rating=`, spelled as `?rating=`: a fork's source's rating. This
-// repo's own pages have no source, so no value passes them — in Pagefind
-// they carry NO_SOURCE (pagefind-keys.html), which no filter asks for.
-export const NO_SOURCE = "none";
-export function sourceRatingPasses(item, v) {
-  if (!v) return true;
-  if (!item.source) return false;
-  return v === UNRATED_FILTER ? !item.sourceRating : (item.sourceRating || 0) >= Number(v);
-}
-
-// A rating filter value as the lists and search show it: "★4+", "★5", "Unrated".
-export function ratingFilterLabel(v) {
-  return v === UNRATED_FILTER ? "Unrated" : `★${v}${Number(v) < 5 ? "+" : ""}`;
-}
-
 // <base>/tags/<term>/, base from <html data-base> for sub-path deploys. A
 // nested tag's `/` is `--` in its path (hashtags.py tag_path()).
 export function tagURL(name) {
