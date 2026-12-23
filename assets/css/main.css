@@ -928,19 +928,7 @@ span.filter-chip { display: inline-flex; align-items: baseline; }
   color: var(--text-muted);
 }
 .filter-chip.excluded .chip-body { text-decoration: line-through; }
-/* A long facet's find button, in its heading while open, and box (facets.js chipPicker). */
-.facet-find-toggle {
-  background: none;
-  border: 0;
-  padding: 0.25rem;
-  margin: -0.25rem 0;
-  color: var(--text-muted);
-  cursor: pointer;
-  vertical-align: middle;
-}
-.facet-find-toggle svg { display: block; width: 0.85rem; height: 0.85rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.facet-find-toggle:hover, .facet-find-toggle[aria-expanded="true"] { color: var(--accent); }
-.facet-find-toggle[hidden], .list-facet:not([open]) .facet-find-toggle { display: none; }
+/* A long facet's find box, over its chips (facets.js chipPicker). */
 .facet-find {
   box-sizing: border-box;
   width: 100%;

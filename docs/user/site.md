@@ -61,8 +61,8 @@ in your browser for lists and search; not part of the URL.
 - Click a chip to **include** it; click again to clear.
 - Click its **✕** to **exclude** it (shown on hover, focus, or once set).
 - Several included: **all** (pages with every one) or **any**, via the toggle.
-- More than 20 tags: the rest are behind **+N more**, or press the **magnifier** beside
-  *Tags* and type part of a name to find one. Picked tags stay in view; Esc closes the box.
+- More than 20 tags: the rest are behind **+N more**, or type part of a
+  name in **Find tags…** to narrow the chips. Picked tags stay in view; Esc clears the box.
 - **Rating** chips: one per rating in use, and Unrated. Pick any combination — ★5 and ★4
   for "4 or more", ★3 and Unrated for what needs another look. No ✕ or toggle here.
 - **Name** box, at the top: type part of a page's title or file name, in any case; with

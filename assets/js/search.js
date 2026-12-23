@@ -35,7 +35,6 @@ const groups = Object.fromEntries(CHIPS.defs.map((d) => {
   const hint = $(`filter-${d.key}-hint`);
   const picker = chipPicker(d);
   $(`filter-${d.key}`).append(picker.box, picker.row);
-  hint.after(" ", picker.button);
   return [d.key, { group: $(`filter-${d.key}-group`), hint, picker }];
 }));
 

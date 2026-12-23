@@ -230,7 +230,7 @@ async function mount(root) {
   // A filter section, shut or open on its own (facets.js). `f`: a facets.js
   // facet, for its match toggle; `picked`: values picked, shown while shut;
   // `content`: the body, chips and all.
-  function facetRow(key, label, content, f, picked, button) {
+  function facetRow(key, label, content, f, picked) {
     const row = document.createElement("details");
     row.className = "list-facet";
     rememberFold(row, key);
@@ -239,7 +239,6 @@ async function mount(root) {
     lab.className = "facet-label";
     lab.append(label);
     for (const x of foldHint(picked, f && matchToggle(f, () => { state.page = 1; render(true); }))) lab.append(" ", x);
-    if (button) lab.append(" ", button);
     summary.append(lab);
     row.append(summary, ...content);
     return row;
@@ -258,7 +257,7 @@ async function mount(root) {
       const c = new Map(counts(forFacet(d.key), d.key));
       const p = pickers[d.key];
       p.draw(values.map(([n]) => n), f, (n) => chip(d, n, c.get(n) || 0));
-      (COMMUNITY.includes(d) ? communityBody : body).append(facetRow(d.key, d.label, [p.box, p.row], f, f.inc.size + f.exc.size, p.button));
+      (COMMUNITY.includes(d) ? communityBody : body).append(facetRow(d.key, d.label, [p.box, p.row], f, f.inc.size + f.exc.size));
     }
   }
 
